@@ -252,7 +252,8 @@ app.post('/api/payment/create', auth, async (req, res) => {
     });
   } catch (err) {
     console.error('MP Pix Error:', err);
-    res.status(500).json({ error: 'Error al generar el pago con Pix' });
+    // Esto enviará el mensaje real de Mercado Pago a la consola del navegador
+    res.status(500).json({ error: 'Error Pix: ' + (err.message || 'Desconocido'), detalle: err });
   }
 });
 
