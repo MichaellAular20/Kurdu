@@ -203,7 +203,7 @@ app.post('/api/payment/create', auth, async (req, res) => {
   try {
     const { title, desc, price, cat, imageBase64 } = req.body;
 
-    // Moderar imagen antes de generar el pago
+    // Moderar imagen si viene
     if (imageBase64) {
       const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
       const buffer = Buffer.from(base64Data, 'base64');
@@ -221,45 +221,38 @@ app.post('/api/payment/create', auth, async (req, res) => {
       user_email: req.user.email
     }]);
 
-    const preference = new Preference(mpClient);
-    const result = await preference.create({
+    // --- CREACIÓN DIRECTA DEL PAGO PIX ---
+    // Usamos la API de Payment en lugar de Preference
+    const payment = new Payment(mpClient);
+    const result = await payment.create({
       body: {
-        items: [{ 
-          id: pendingId, 
-          title: 'Publicación - Kurdu', 
-          quantity: 1, 
-          unit_price: 5.10, // <--- PRECIO ACTUALIZADO AQUÍ
-          currency_id: 'BRL' 
-        }],
-       payer: { email: req.user.email },
-        
-        // --- FORZAR SOLO PIX ---
-        payment_methods: {
-          excluded_payment_types: [
-            { id: "credit_card" },
-            { id: "debit_card" },
-            { id: "ticket" },
-            { id: "atm" }
-          ],
-          installments: 1
+        transaction_amount: 5.10,
+        description: 'Publicación - Kurdu',
+        payment_method_id: 'pix',
+        payer: {
+          email: req.user.email,
+          first_name: req.user.name.split(' ')[0], // Opcional
+          last_name: req.user.name.split(' ')[1] || 'Silva' // Opcional
         },
-        // -----------------------
-
-        back_urls: {
-          success: `${process.env.APP_URL}/pago-exitoso`,
-          failure: `${process.env.APP_URL}/pago-fallido`,
-          pending: `${process.env.APP_URL}/pago-pendiente`
-        },
-        auto_return: 'approved',
         external_reference: pendingId,
         notification_url: `${process.env.APP_URL}/api/webhook/mercadopago`
       }
     });
 
-    res.json({ ok: true, init_point: result.init_point });
+    // Mercado Pago nos devuelve el código QR y el código "Copia e Cola"
+    const qrCode = result.point_of_interaction.transaction_data.qr_code;
+    const qrCodeBase64 = result.point_of_interaction.transaction_data.qr_code_base64;
+    const paymentId = result.id;
+
+    res.json({ 
+      ok: true, 
+      paymentId,
+      qrCode,         // El texto para copiar y pegar
+      qrCodeBase64    // La imagen del QR
+    });
   } catch (err) {
-    console.error('MP Error:', err);
-    res.status(500).json({ error: 'Error al crear pago' });
+    console.error('MP Pix Error:', err);
+    res.status(500).json({ error: 'Error al generar el pago con Pix' });
   }
 });
 

@@ -466,6 +466,24 @@
   </div>
 </div>
 
+<!-- MODAL: PAGO PIX -->
+<div class="modal-overlay" id="pixModal">
+  <div class="modal" style="max-width:450px; text-align:center;">
+    <button class="close" onclick="closeModal('pixModal')">×</button>
+    <h2>Pague com Pix</h2>
+    <p style="color:var(--muted); font-size:14px; margin-bottom:15px;">Escaneie o QR Code abaixo ou copie o código.</p>
+    
+    <img id="pixQrImage" src="" style="width:200px; height:200px; margin:0 auto; display:block; border-radius:10px; border:1px solid #ddd;">
+    
+    <div style="margin-top:15px; display:flex; gap:10px;">
+      <input type="text" id="pixCodeInput" readonly style="flex:1; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:12px;">
+      <button class="btn btn-primary" onclick="copyPixCode()">Copiar</button>
+    </div>
+    
+    <p style="font-size:12px; color:var(--muted); margin-top:15px;">Após o pagamento, seu anúncio será publicado automaticamente.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -639,7 +657,7 @@ function tryPublish(){
   openModal('publishModal');
 }
 
-async function confirmPublish(){
+async function confirmPublish() {
   const cat = document.getElementById('pubCat').value;
   const title = document.getElementById('pubTitle').value.trim();
   const desc = document.getElementById('pubDesc').value.trim();
@@ -649,14 +667,29 @@ async function confirmPublish(){
   if(!title || !desc){ toast('Preencha título e descrição', true); return; }
 
   try {
+    toast('Gerando código Pix...'); 
+
     const res = await fetch(API + '/api/payment/create', {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ cat, title, desc, price, imageBase64 })
     });
     const data = await res.json();
-    if (!res.ok) { toast(data.error || 'Error al crear pago', true); return; }
-    window.location.href = data.init_point;
-  } catch(e) { toast('Error de conexión', true); }
+    
+    if (!res.ok) { 
+      toast(data.error || 'Error al crear pago', true); 
+      return; 
+    }
+
+    // Mostrar el modal con el QR
+    document.getElementById('pixQrImage').src = `data:image/jpeg;base64,${data.qrCodeBase64}`;
+    document.getElementById('pixCodeInput').value = data.qrCode;
+    
+    closeModal('publishModal');
+    openModal('pixModal');
+
+  } catch(e) { 
+    toast('Error de conexión', true); 
+  }
 }
 
 async function openDetail(id){
@@ -812,6 +845,14 @@ async function sendSuggestion() {
   } catch(e) {
     toast('Error al enviar la sugerencia', true);
   }
+}
+
+function copyPixCode() {
+  const input = document.getElementById('pixCodeInput');
+  input.select();
+  input.setSelectionRange(0, 99999); // Para móviles
+  document.execCommand("copy");
+  toast('✅ Código Pix copiado!', false);
 }
 
 </script>
