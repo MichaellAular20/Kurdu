@@ -1,0 +1,344 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import multer from 'multer';
+import axios from 'axios';
+import FormData from 'form-data';
+import bcrypt from 'bcryptjs';
+import { cpf, cnpj } from 'cpf-cnpj-validator';
+import { Resend } from 'resend';
+import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
+import { createClient } from '@supabase/supabase-js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+dotenv.config();
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.static('public'));
+
+// Configuración de clientes
+const resend = new Resend(process.env.RESEND_API_KEY);
+const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+
+// Configuración de Multer (para subir imágenes)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) cb(null, true);
+    else cb(new Error('Solo se permiten imágenes'));
+  }
+});
+
+// Moderación de imágenes con Sightengine
+async function moderateImage(buffer, mimetype) {
+  try {
+    const form = new FormData();
+    form.append('media', buffer, { filename: 'upload.jpg', contentType: mimetype });
+    form.append('models', 'nudity-2.1,offensive-2.0');
+    form.append('api_user', process.env.MODERATION_API_USER);
+    form.append('api_secret', process.env.MODERATION_API_SECRET);
+
+    const response = await axios.post('https://api.sightengine.com/1.0/check.json', form, {
+      headers: form.getHeaders(), timeout: 15000
+    });
+
+    const data = response.data;
+    if (data.status !== 'success') throw new Error('Sightengine error');
+
+    const nudity = data.nudity || {};
+    const offensive = data.offensive || {};
+
+    const blocked = (nudity.sexual_activity > 0.5) || (nudity.sexual_display > 0.5) || 
+                    (nudity.erotica > 0.5) || (offensive.prob > 0.7);
+
+    return { blocked };
+  } catch (err) {
+    console.error('Moderation error:', err.message);
+    return { blocked: true, error: 'No se pudo verificar la imagen.' };
+  }
+}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// ================= RUTAS DE AUTENTICACIÓN =================
+
+app.post('/api/register', async (req, res) => {
+  try {
+    const { name, email, docType, doc, password } = req.body;
+    if (!name || !email || !doc || !password) return res.status(400).json({ error: 'Campos obligatorios' });
+    if (password.length < 6) return res.status(400).json({ error: 'Contraseña muy corta' });
+
+    const isValid = docType === 'cpf' ? cpf.isValid(doc) : cnpj.isValid(doc);
+    if (!isValid) return res.status(400).json({ error: `${docType.toUpperCase()} inválido` });
+
+    const { data: existingUser } = await supabase.from('users').select('id').eq('email', email.toLowerCase()).single();
+    if (existingUser) return res.status(409).json({ error: 'E-mail já cadastrado' });
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const { data, error } = await supabase.from('users').insert([{
+      name: name.trim(), email: email.toLowerCase().trim(), doc_type: docType,
+      doc: doc.replace(/\D/g, ''), password_hash: passwordHash
+    }]).select().single();
+
+    if (error) throw error;
+
+    try {
+      await resend.emails.send({
+        from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
+        to: email, subject: 'Bienvenido a Kurdu',
+        html: `<h1>Hola ${name}</h1><p>Tu cuenta ha sido creada exitosamente.</p>`
+      });
+    } catch (e) { console.warn('Email falló:', e.message); }
+
+    res.json({ ok: true, user: { id: data.id, name: data.name, email: data.email, docType: data.doc_type, hasPaid: data.has_paid } });
+  } catch (err) { 
+    console.error(err);
+    res.status(500).json({ error: 'Error interno' }); 
+  }
+});
+
+app.post('/api/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const { data: user, error } = await supabase.from('users').select('*').eq('email', email.toLowerCase().trim()).single();
+    
+    if (error || !user) return res.status(401).json({ error: 'Credenciales inválidas' });
+
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) return res.status(401).json({ error: 'Credenciales inválidas' });
+
+    const token = Buffer.from(`${user.id}:${Date.now()}`).toString('base64');
+    res.json({ ok: true, token, user: { id: user.id, name: user.name, email: user.email, docType: user.doc_type, hasPaid: user.has_paid } });
+  } catch (err) { 
+    console.error(err);
+    res.status(500).json({ error: 'Error interno' }); 
+  }
+});
+
+async function auth(req, res, next) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) return res.status(401).json({ error: 'No autenticado' });
+  try {
+    const decoded = Buffer.from(token, 'base64').toString();
+    const userId = decoded.split(':')[0];
+    const { data: user } = await supabase.from('users').select('*').eq('id', userId).single();
+    if (!user) return res.status(401).json({ error: 'Sesión inválida' });
+    req.user = user;
+    next();
+  } catch { 
+    return res.status(401).json({ error: 'Token inválido' }); 
+  }
+}
+
+// ================= RUTAS DE ANUNCIOS =================
+
+app.get('/api/ads', async (req, res) => {
+  const { data, error } = await supabase.from('ads').select('*').order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  
+  const mapped = data.map(a => ({
+    id: a.id, cat: a.cat, title: a.title, desc: a.description, price: a.price,
+    imageUrl: a.image_url, authorEmail: a.author_email, authorName: a.author_name, date: a.created_at
+  }));
+  res.json(mapped);
+});
+
+app.get('/api/ads/:id', auth, async (req, res) => {
+  const { data, error } = await supabase.from('ads').select('*').eq('id', req.params.id).single();
+  if (error || !data) return res.status(404).json({ error: 'No encontrado' });
+  res.json({
+    id: data.id, cat: data.cat, title: data.title, desc: data.description, price: data.price,
+    imageUrl: data.image_url, authorEmail: data.author_email, authorName: data.author_name, date: data.created_at
+  });
+});
+
+app.delete('/api/ads/:id', auth, async (req, res) => {
+  const { data: ad } = await supabase.from('ads').select('author_email').eq('id', req.params.id).single();
+  if (!ad || ad.author_email !== req.user.email) return res.status(403).json({ error: 'No autorizado' });
+  
+  await supabase.from('ads').delete().eq('id', req.params.id);
+  res.json({ ok: true });
+});
+
+// ================= RUTAS DE SUGERENCIAS =================
+app.post('/api/suggestions', async (req, res) => {
+  try {
+    const { type, text, userEmail } = req.body;
+
+    if (!text) return res.status(400).json({ error: 'Mensaje vacío' });
+
+    // Enviar el correo usando Resend
+    await resend.emails.send({
+      from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
+      to: 'kurdusugerencias@gmail.com', 
+      subject: `💡 Nueva sugerencia (${type}) en Kurdu`,
+      html: `
+        <h2>Nueva sugerencia recibida</h2>
+        <p><strong>De:</strong> ${userEmail}</p>
+        <p><strong>Tipo:</strong> ${type}</p>
+        <p><strong>Mensaje:</strong></p>
+        <blockquote style="background:#f3f4f6; padding:10px; border-left:4px solid #2563eb;">
+          ${text}
+        </blockquote>
+      `
+    });
+
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Error al enviar sugerencia:', error);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// ================= RUTAS DE PAGO =================
+
+app.post('/api/payment/create', auth, async (req, res) => {
+  try {
+    const { title, desc, price, cat, imageBase64 } = req.body;
+
+    // Moderar imagen antes de generar el pago
+    if (imageBase64) {
+      const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+      const buffer = Buffer.from(base64Data, 'base64');
+      const mimetype = imageBase64.match(/^data:(image\/\w+);base64,/)?.[1] || 'image/jpeg';
+      const moderation = await moderateImage(buffer, mimetype);
+      if (moderation.blocked) return res.status(400).json({ error: '⚠️ Imagen bloqueada: contenido inapropiado.' });
+    }
+
+    const pendingId = uid();
+    
+    // Guardar en Supabase
+    await supabase.from('pending_ads').insert([{
+      id: pendingId,
+      ad_data: { title, desc, price, cat, imageUrl: imageBase64 || null },
+      user_email: req.user.email
+    }]);
+
+    const preference = new Preference(mpClient);
+    const result = await preference.create({
+      body: {
+        items: [{ 
+          id: pendingId, 
+          title: 'Publicación - Kurdu', 
+          quantity: 1, 
+          unit_price: 5.10, // <--- PRECIO ACTUALIZADO AQUÍ
+          currency_id: 'BRL' 
+        }],
+       payer: { email: req.user.email },
+        
+        // --- FORZAR SOLO PIX ---
+        payment_methods: {
+          excluded_payment_types: [
+            { id: "credit_card" },
+            { id: "debit_card" },
+            { id: "ticket" },
+            { id: "atm" }
+          ],
+          installments: 1
+        },
+        // -----------------------
+
+        back_urls: {
+          success: `${process.env.APP_URL}/pago-exitoso`,
+          failure: `${process.env.APP_URL}/pago-fallido`,
+          pending: `${process.env.APP_URL}/pago-pendiente`
+        },
+        auto_return: 'approved',
+        external_reference: pendingId,
+        notification_url: `${process.env.APP_URL}/api/webhook/mercadopago`
+      }
+    });
+
+    res.json({ ok: true, init_point: result.init_point });
+  } catch (err) {
+    console.error('MP Error:', err);
+    res.status(500).json({ error: 'Error al crear pago' });
+  }
+});
+
+app.post('/api/webhook/mercadopago', async (req, res) => {
+  try {
+    const { type, data } = req.body;
+    if (type === 'payment' && data?.id) {
+      const payment = new Payment(mpClient);
+      const paymentData = await payment.get({ id: data.id });
+
+      if (paymentData.status === 'approved' && paymentData.external_reference) {
+        const pendingId = paymentData.external_reference;
+        
+        const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
+        
+        if (pending) {
+          const { data: user } = await supabase.from('users').select('*').eq('email', pending.user_email).single();
+          
+          if (user) {
+            const { data: newAd } = await supabase.from('ads').insert([{
+              cat: pending.ad_data.cat || 'varios',
+              title: pending.ad_data.title,
+              description: pending.ad_data.desc,
+              price: pending.ad_data.price || '',
+              image_url: pending.ad_data.imageUrl,
+              author_email: user.email,
+              author_name: user.name
+            }]).select().single();
+
+            await supabase.from('users').update({ has_paid: true }).eq('id', user.id);
+            await supabase.from('pending_ads').delete().eq('id', pendingId);
+
+            try {
+              await resend.emails.send({
+                from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
+                to: user.email, subject: '✅ Pago confirmado - Anuncio publicado',
+                html: `<p>Tu anuncio <strong>${newAd.title}</strong> ya está publicado en Kurdu.</p>`
+              });
+            } catch (e) { console.warn('Email falló:', e.message); }
+          }
+        }
+      }
+    }
+    res.status(200).end();
+  } catch (err) { 
+    console.error('Webhook Error:', err);
+    res.status(200).end(); 
+  }
+});
+
+// ================= RUTAS DE CHAT =================
+
+app.get('/api/ads/:id/messages', auth, async (req, res) => {
+  const { data } = await supabase.from('messages').select('*').eq('ad_id', req.params.id).order('created_at', { ascending: true });
+  const mapped = (data || []).map(m => ({ from: m.sender_email, text: m.text, date: m.created_at }));
+  res.json(mapped);
+});
+
+app.post('/api/ads/:id/messages', auth, async (req, res) => {
+  const { text } = req.body;
+  if (!text?.trim()) return res.status(400).json({ error: 'Vacío' });
+
+  await supabase.from('messages').insert([{ ad_id: req.params.id, sender_email: req.user.email, text: text.trim() }]);
+  
+  // Respuesta automática de prueba
+  setTimeout(async () => {
+    await supabase.from('messages').insert([{ 
+      ad_id: req.params.id, sender_email: 'sistema@Kurdu.com', 
+      text: '(mensaje automático) El anunciante responderá pronto.' 
+    }]);
+  }, 1000);
+
+  res.json({ ok: true });
+});
+
+// ================= SERVIDOR =================
+
+// Enviar el index.html si no es una ruta de API
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`🚀 Servidor en http://localhost:${PORT}`));

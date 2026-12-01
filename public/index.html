@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurdu - Classificados</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+  
+/* Variables para el Modo Oscuro */
+  body.dark-mode {
+    --primary: #3b82f6;       /* Un azul más brillante para que resalte en negro */
+    --primary-dark: #2563eb;
+    --bg: #111827;            /* Fondo general muy oscuro */
+    --card: #1f2937;          /* Fondo de las tarjetas un poco más claro */
+    --text: #f3f4f6;          /* Texto blanco roto */
+    --muted: #9ca3af;         /* Texto gris claro */
+    --border: #374151;        /* Bordes oscuros */
+    
+    /* Cambiamos el fondo de cuadrícula para que sea sutil en oscuro */
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  }
+
+  /* Estilo del botón de cambiar tema */
+  .theme-toggle {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .theme-toggle:hover {
+    background: var(--border);
+  }
+
+  :root {
+    --primary:#2563eb; 
+    --primary-dark:#1e40af; 
+    --accent:#fb24c5;
+    --bg:#f3f4f6; 
+    --card:#fff; 
+    --text:#111827; 
+    --muted:#6b7280;
+    --danger:#dc2626; 
+    --success:#16a34a; 
+    --border:#e5e7eb;
+  }
+
+  /* Fondo estilo Red Social */
+  body { 
+    background-color: var(--bg);
+    background-image: 
+      linear-gradient(#e5e7eb 1px, transparent 1px),
+      linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+    background-size: 30px 30px;
+    background-position: center top;
+    background-attachment: fixed;
+    color: var(--text); 
+    padding-bottom: 70px; 
+  }
+
+  /* HEADER */
+  header {
+    background:var(--card); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100; padding:12px 20px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .logo-container { display: flex; align-items: center; }
+  .logo-container img { height: 40px; width: auto; }
+  
+  .search-bar {
+    flex:1; min-width:200px; display:flex; align-items:center;
+    background:var(--bg); border-radius:24px; padding:8px 16px;
+    border:1px solid var(--border);
+  }
+  .search-bar input { flex:1; border:none; background:transparent; outline:none; font-size:14px; }
+  .search-bar button { background:none; border:none; font-size:18px; cursor:pointer; }
+  
+  .btn {
+    padding:9px 18px; border:none; border-radius:8px; cursor:pointer;
+    font-size:14px; font-weight:600; transition:.2s;
+  }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover { background:var(--primary-dark); }
+  .btn-accent { background:var(--accent); color:#fff; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-sm { padding:6px 12px; font-size:13px; }
+
+  #authArea { display: flex; gap: 8px; align-items: center; }
+
+  /* TABS */
+  nav.tabs {
+    background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; gap:4px; padding:0 20px; overflow-x:auto;
+    position:sticky; top:64px; z-index:99;
+  }
+  nav.tabs button {
+    background:none; border:none; padding:14px 18px; cursor:pointer;
+    font-size:14px; font-weight:600; color:var(--muted);
+    border-bottom:3px solid transparent; white-space:nowrap;
+  }
+  nav.tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
+
+  /* LAYOUT Y TARJETAS */
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  
+  .card {
+    background:var(--card); border-radius:16px; padding:20px;
+    margin-bottom:20px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);
+    cursor:pointer; transition:transform 0.2s ease, box-shadow 0.2s ease;
+    border:1px solid rgba(229, 231, 235, 0.5);
+  }
+  .card:hover { 
+    transform:translateY(-4px) scale(1.01); 
+    box-shadow:0 10px 15px -3px rgba(0,0,0,0.1); 
+    border-color: rgba(37, 99, 235, 0.3);
+  }
+  .card-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:8px; }
+  .badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; text-transform:uppercase; }
+  .badge-emprego { background:#dbeafe; color:#1e40af; } 
+  .badge-varios { background:#fef3c7; color:#92400e; }
+  .badge-doacao { background:#dcfce7; color:#166534; } 
+  .badge-busco { background:#fce7f3; color:#9d174d; }
+  .badge-servico { background:#ede9fe; color:#5b21b6; }
+  .card h3 { font-size:17px; margin-bottom:6px; }
+  .card p { font-size:14px; color:var(--muted); line-height:1.5; }
+  .card-meta { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; align-items: center;}
+  .price { font-size:16px; font-weight:700; color:var(--success); }
+
+  /* MODAL */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.55);
+    display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--card); border-radius:14px; max-width:520px; width:100%;
+    max-height:90vh; overflow-y:auto; padding:26px; position:relative;
+  }
+  .modal h2 { font-size:20px; margin-bottom:16px; }
+  .modal .close {
+    position:absolute; top:14px; right:16px; background:none; border:none;
+    font-size:24px; cursor:pointer; color:var(--muted);
+  }
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width:100%; padding:10px 12px; border:1px solid var(--border);
+    border-radius:8px; font-size:14px; outline:none; font-family:inherit;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color:var(--primary); }
+  .error-msg { color:var(--danger); font-size:12px; margin-top:4px; display:none; }
+
+  /* CHAT */
+  .chat-box { border:1px solid var(--border); border-radius:10px; height:240px; overflow-y:auto; padding:12px; background:var(--bg); margin-bottom:12px; }
+  .chat-msg { margin-bottom:10px; max-width:80%; }
+  .chat-msg.me { margin-left:auto; text-align:right; }
+  .chat-msg .bubble { display:inline-block; padding:8px 12px; border-radius:12px; font-size:14px; background:#e5e7eb; }
+  .chat-msg.me .bubble { background:var(--primary); color:#fff; }
+  .chat-input { display:flex; gap:8px; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:var(--text); color:#fff; padding:12px 22px; border-radius:10px;
+    font-size:14px; opacity:0; transition:.3s; z-index:2000;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  /* FAB */
+  .fab {
+    position:fixed; bottom:20px; right:20px; width:58px; height:58px;
+    border-radius:50%; background:var(--accent); color:#fff; border:none;
+    font-size:28px; cursor:pointer; 
+    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4); /* Sombra color rosa para que combine */
+    z-index:200; display: flex; justify-content: center; align-items: center;
+    transition: 0.3s;
+  }
+
+  /* Botón flotante pequeño para sugerencias */
+  .fab-small {
+    position: fixed;
+    bottom: 90px; /* Lo subimos para que quede arriba del otro */
+    right: 25px;  /* Un poco más a la derecha para que quede centrado visualmente */
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid var(--border);
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+  }
+  
+  .fab-small:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Para que se vea bien en modo oscuro */
+  body.dark-mode .fab-small {
+    background: var(--card);
+    color: var(--text);
+  }
+  
+  .fab:hover {
+    transform: scale(1.05);
+  }
+  .empty { text-align:center; padding:50px 20px; color:var(--muted); }
+  .empty .icon { font-size:48px; margin-bottom:10px; }
+  .hidden { display:none !important; }
+  .pay-box { background:#fffbeb; border:1px solid #fde68a; padding:14px; border-radius:10px; margin:14px 0; font-size:13px; }
+  .img-preview { max-width:120px; border-radius:8px; margin-top:8px; }
+  .ad-image { max-width:100%; border-radius:8px; margin:10px 0; }
+
+  .glow-pink {
+    position: absolute;
+    top: -50px;
+    left: -50px;
+    width: 200px;
+    height: 200px;
+    background: #fb24c5;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.4;
+    animation: pulsePink 5s infinite alternate;
+  }
+
+  .glow-blue {
+    position: absolute;
+    top: 20px;
+    left: 60px;
+    width: 150px;
+    height: 150px;
+    background: #2563eb;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.4;
+    animation: pulseBlue 6s infinite alternate;
+  }
+
+  @keyframes pulsePink {
+    0% { transform: scale(1); opacity: 0.3; }
+    100% { transform: scale(1.2); opacity: 0.5; }
+  }
+
+  @keyframes pulseBlue {
+    0% { transform: scale(1); opacity: 0.3; }
+    100% { transform: scale(1.2); opacity: 0.5; }
+  }
+
+  @keyframes pulsePink {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+    100% { transform: scale(1.2) translate(20px, 20px); opacity: 0.7; }
+  }
+
+  @keyframes pulseBlue {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+    100% { transform: scale(1.1) translate(-20px, 30px); opacity: 0.6; }
+  }
+
+</style>
+</head>
+<body>
+
+<header style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px;">
+  <!-- Efecto de luz en la esquina del Logo -->
+  <div class="glow-effect" style="position: absolute; top: 0; left: 0; width: 300px; height: 100%; z-index: 0; pointer-events: none;">
+    <div class="glow-pink"></div>
+    <div class="glow-blue"></div>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-container" style="position: relative; z-index: 1;">
+    <img src="kurdu B.png" alt="Logo Kurdu">
+  </div>
+  
+  <!-- Barra de Búsqueda -->
+  <div class="search-bar" style="position: relative; z-index: 1; flex: 1; margin: 0 20px;">
+    <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+  
+  <!-- Botones y Modo Oscuro -->
+  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;">
+    <div id="authArea" style="display: flex; gap: 8px;">
+      <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
+      <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
+    </div>
+    
+    <!-- Botón de Modo Oscuro -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;">
+      🌙
+    </button>
+  </div>
+</header>
+  <!-- ... tu logo y buscador ... -->
+  
+  <div id="authArea">
+    <!-- Tus botones de Entrar/Cadastrar ya están aquí -->
+  </div>
+  </button>
+</header>
+
+</header>
+
+<nav class="tabs" id="tabsNav">
+  <button class="active" data-cat="all">🏠 Feed</button>
+  <button data-cat="emprego">💼 Empregos</button>
+  <button data-cat="servico">🛠️ Serviços</button>
+  <button data-cat="busco">🚗 Busco</button>
+  <button data-cat="varios">📰 Varios</button>
+  <button data-cat="doacao">❤️ Doações</button>
+</nav>
+
+<main>
+  <!-- Banner de Bienvenida Estilizado -->
+  <div style="
+    text-align: center; 
+    margin-bottom: 30px; 
+    padding: 40px 20px; 
+    background: linear-gradient(135deg, var(--card) 0%, var(--bg) 100%); 
+    border-radius: 24px; 
+    border: 1px solid var(--border); 
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  ">
+    <h1 style="font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 10px;">
+      Descubra o que está acontecendo
+    </h1>
+    <p style="color: var(--muted); font-size: 15px; max-width: 500px; margin: 0 auto;">
+      Fique por dentro das vagas, serviços e novidades da sua comunidade no Kurdu.
+    </p>
+  </div>
+  
+  <div id="feedContainer"></div>
+</main>
+
+<style>
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+<!-- Botón de Sugerencias (FAB pequeño) -->
+<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia">
+  💡
+</button>
+
+<!-- Botón original de anunciar -->
+<button class="fab" onclick="tryPublish()" title="Publicar anuncio">+</button>
+<button class="fab" onclick="tryPublish()" title="Publicar anuncio">+</button>
+
+<!-- MODAL: LOGIN -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('loginModal')">×</button>
+    <h2>Entrar na conta</h2>
+    <div class="form-group"><label>E-mail</label><input type="email" id="loginEmail"></div>
+    <div class="form-group"><label>Senha</label><input type="password" id="loginPass"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Entrar</button>
+    <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">Não tem conta? <a href="#" onclick="closeModal('loginModal');openModal('registerModal')">Cadastre-se</a></p>
+  </div>
+</div>
+
+<!-- MODAL: SUGERENCIAS -->
+<div class="modal-overlay" id="suggestionModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('suggestionModal')">×</button>
+    <h2>💡 Enviar Sugerencia</h2>
+    <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">
+      Tu opinión es muy importante para seguir mejorando Kurdu. ¿Qué te gustaría ver o qué podemos mejorar?
+    </p>
+    
+    <div class="form-group">
+      <label>¿De qué trata tu sugerencia?</label>
+      <select id="suggType">
+        <option value="mejora">Mejora de la página</option>
+        <option value="nueva_funcion">Nueva función</option>
+        <option value="error">Reportar un error</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label>Escribe tu mensaje</label>
+      <textarea id="suggText" rows="4" placeholder="Describe tu idea o problema..." maxlength="500"></textarea>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%" onclick="sendSuggestion()">Enviar sugerencia</button>
+  </div>
+</div>
+
+<!-- MODAL: CADASTRO -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('registerModal')">×</button>
+    <h2>Cadastro</h2>
+    <div class="form-group"><label>Nome completo</label><input type="text" id="regName"></div>
+    <div class="form-group"><label>E-mail</label><input type="email" id="regEmail"></div>
+    <div class="form-group">
+      <label>Tipo de documento</label>
+      <select id="regDocType" onchange="toggleDocLabel()">
+        <option value="cpf">CPF (Pessoa Física)</option>
+        <option value="cnpj">CNPJ (Pessoa Jurídica)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label id="docLabel">CPF</label>
+      <input type="text" id="regDoc" placeholder="000.000.000-00" maxlength="18">
+      <div class="error-msg" id="docError">Documento inválido</div>
+    </div>
+    <div class="form-group"><label>Senha</label><input type="password" id="regPass"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Criar conta</button>
+  </div>
+</div>
+
+<!-- MODAL: PUBLICAR -->
+<div class="modal-overlay" id="publishModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('publishModal')">×</button>
+    <h2>Publicar anúncio</h2>
+    <div class="form-group">
+      <label>Categoria</label>
+      <select id="pubCat">
+        <option value="emprego">Emprego</option>
+        <option value="servico">Serviço</option>
+        <option value="busco">Busco</option>
+        <option value="varios">Varios (casamento, falecimento, etc)</option>
+        <option value="doacao">Doação</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Título</label><input type="text" id="pubTitle" maxlength="80"></div>
+    <div class="form-group"><label>Descrição</label><textarea id="pubDesc" rows="4" maxlength="500"></textarea></div>
+    <div class="form-group"><label>Preço / Valor (opcional)</label><input type="text" id="pubPrice" placeholder="Ex: R$ 20.000 ou Grátis"></div>
+    <div class="form-group">
+      <label>Imagen (opcional)</label>
+      <input type="file" id="pubImage" accept="image/*" onchange="handleImagePreview(event)">
+      <div id="imagePreview"></div>
+      <div class="error-msg" id="imageError"></div>
+    </div>
+    
+    <div class="pay-box" id="payBox">💳 <strong>Taxa de publicación Kurdu:</strong> R$ 5,10<br><small>Serás redirigido a Mercado Pago para completar el pago.</small></div>
+    <button class="btn btn-accent" style="width:100%" onclick="confirmPublish()">Pagar R$ 5,10 y publicar</button>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE ANÚNCIO + CHAT -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:600px">
+    <button class="close" onclick="closeModal('detailModal')">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+const CAT_LABELS = { emprego:{t:'Emprego',c:'badge-emprego'}, servico:{t:'Serviço',c:'badge-servico'}, busco:{t:'Busco',c:'badge-busco'}, varios:{t:'Varios',c:'badge-varios'}, doacao:{t:'Doação',c:'badge-doacao'} };
+
+let state = {
+  user: JSON.parse(localStorage.getItem('aj_user') || 'null'),
+  token: localStorage.getItem('aj_token') || null,
+  ads: [],
+  currentCat: 'all',
+  currentSearch: '',
+  currentAd: null,
+  pendingImageBase64: null
+};
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function toast(msg, isError){
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--text)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function authHeaders(){ return state.token ? { 'Authorization': 'Bearer ' + state.token } : {}; }
+
+function toggleDocLabel(){
+  const t=document.getElementById('regDocType').value;
+  document.getElementById('docLabel').textContent = t==='cpf'?'CPF':'CNPJ';
+  document.getElementById('regDoc').placeholder = t==='cpf'?'000.000.000-00':'00.000.000/0000-00';
+}
+
+async function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const docType=document.getElementById('regDocType').value;
+  const doc=document.getElementById('regDoc').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const errEl=document.getElementById('docError'); errEl.style.display='none';
+
+  if(!name||!email||!doc||!pass){ toast('Preencha todos os campos', true); return; }
+
+  try {
+    const res = await fetch(API + '/api/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, docType, doc, password: pass })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Error al registrar', true); return; }
+
+    closeModal('registerModal');
+    toast('✅ Cuenta creada. Inicia sesión.');
+  } catch(e) { toast('Error de conexión', true); }
+}
+
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(!email||!pass){ toast('Completa todos los campos', true); return; }
+
+  try {
+    const res = await fetch(API + '/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Credenciales inválidas', true); return; }
+
+    state.user = data.user; state.token = data.token;
+    localStorage.setItem('aj_user', JSON.stringify(data.user));
+    localStorage.setItem('aj_token', data.token);
+    closeModal('loginModal'); refreshAuth(); toast('Bienvenido, ' + data.user.name.split(' ')[0] + '!');
+  } catch(e) { toast('Error de conexión', true); }
+}
+
+function logout(){
+  state.user = null; state.token = null;
+  localStorage.removeItem('aj_user'); localStorage.removeItem('aj_token');
+  refreshAuth(); toast('Sesión cerrada');
+}
+
+function refreshAuth(){
+  const area=document.getElementById('authArea');
+  if(state.user){
+    area.innerHTML=`<span style="font-size:14px;margin-right:8px">👤 ${escapeHtml(state.user.name.split(' ')[0])}</span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
+  } else {
+    area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
+      <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
+  }
+}
+
+async function loadAds(){
+  try {
+    const res = await fetch(API + '/api/ads');
+    state.ads = await res.json();
+    renderFeed();
+  } catch(e) { toast('Error al cargar anuncios', true); }
+}
+
+function renderFeed(){
+  const container=document.getElementById('feedContainer');
+  let ads = [...state.ads];
+  if(state.currentCat!=='all') ads = ads.filter(a=>a.cat===state.currentCat);
+  if(state.currentSearch){
+    const q=state.currentSearch.toLowerCase();
+    ads=ads.filter(a=>(a.title+a.desc+(a.price||'')).toLowerCase().includes(q));
+  }
+  if(!ads.length){
+    container.innerHTML=`<div class="empty"><div class="icon">🔍</div><h3>Nenhum anúncio encontrado</h3><p>Tente outra busca ou categoria.</p></div>`;
+    return;
+  }
+  container.innerHTML=ads.map(a=>{
+    const c=CAT_LABELS[a.cat]||CAT_LABELS.varios;
+    return `<div class="card" onclick="openDetail('${a.id}')">
+      <div class="card-header">
+        <span class="badge ${c.c}">${c.t}</span>
+        <span style="font-size:12px;color:var(--muted)">${timeAgo(a.date)}</span>
+      </div>
+      ${a.imageUrl ? `<img src="${a.imageUrl}" class="ad-image" alt="">` : ''}
+      <h3>${escapeHtml(a.title)}</h3>
+      <p>${escapeHtml(a.desc)}</p>
+      <div class="card-meta">
+        ${a.price?`<span class="price">${escapeHtml(a.price)}</span>`:''}
+        <span>
+          <span style="display:inline-flex; justify-content:center; align-items:center; width:20px; height:20px; border-radius:50%; background:var(--primary); color:white; font-size:10px; margin-right:5px;">
+            ${escapeHtml(a.authorName.charAt(0).toUpperCase())}
+          </span>
+          ${escapeHtml(a.authorName)}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function timeAgo(ts){
+  const d=Math.floor((Date.now()-new Date(ts).getTime())/1000);
+  if(d<60)return 'agora';
+  if(d<3600)return Math.floor(d/60)+' min';
+  if(d<86400)return Math.floor(d/3600)+'h';
+  return Math.floor(d/86400)+'d';
+}
+
+function doSearch(){ state.currentSearch=document.getElementById('searchInput').value.trim(); renderFeed(); }
+document.getElementById('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+document.getElementById('tabsNav').addEventListener('click', e=>{
+  const btn=e.target.closest('button'); if(!btn)return;
+  document.querySelectorAll('#tabsNav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state.currentCat=btn.dataset.cat; renderFeed();
+});
+
+function handleImagePreview(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const errEl = document.getElementById('imageError');
+  errEl.style.display = 'none'; document.getElementById('imagePreview').innerHTML = '';
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    state.pendingImageBase64 = e.target.result;
+    const img = document.createElement('img');
+    img.src = e.target.result; img.className = 'img-preview';
+    document.getElementById('imagePreview').appendChild(img);
+  };
+  reader.readAsDataURL(file);
+}
+
+function tryPublish(){
+  if(!state.user){ toast('Faça login para publicar', true); openModal('loginModal'); return; }
+  openModal('publishModal');
+}
+
+async function confirmPublish(){
+  const cat = document.getElementById('pubCat').value;
+  const title = document.getElementById('pubTitle').value.trim();
+  const desc = document.getElementById('pubDesc').value.trim();
+  const price = document.getElementById('pubPrice').value.trim();
+  const imageBase64 = state.pendingImageBase64;
+
+  if(!title || !desc){ toast('Preencha título e descrição', true); return; }
+
+  try {
+    const res = await fetch(API + '/api/payment/create', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ cat, title, desc, price, imageBase64 })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Error al crear pago', true); return; }
+    window.location.href = data.init_point;
+  } catch(e) { toast('Error de conexión', true); }
+}
+
+async function openDetail(id){
+  state.currentAd = id;
+  if(!state.user){
+    document.getElementById('detailContent').innerHTML=`
+      <h2>Acceso restringido</h2>
+      <p style="color:var(--muted);margin:12px 0">Para ver los detalles y contactar al anunciante, necesitas iniciar sesión.</p>
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal('detailModal');openModal('loginModal')">Iniciar sesión</button>`;
+    openModal('detailModal'); return;
+  }
+
+  try {
+    const res = await fetch(API + '/api/ads/' + id, { headers: authHeaders() });
+    const ad = await res.json();
+    if (!res.ok) { toast(ad.error || 'Error', true); return; }
+
+    const c=CAT_LABELS[ad.cat]||CAT_LABELS.varios;
+    const isAuthor = state.user.email === ad.authorEmail;
+    document.getElementById('detailContent').innerHTML=`
+      <span class="badge ${c.c}">${c.t}</span>
+      <h2 style="margin-top:10px">${escapeHtml(ad.title)}</h2>
+      ${ad.price?`<p class="price" style="font-size:18px;margin:6px 0">${escapeHtml(ad.price)}</p>`:''}
+      ${ad.imageUrl ? `<img src="${ad.imageUrl}" class="ad-image">` : ''}
+      <p style="margin:12px 0;line-height:1.6">${escapeHtml(ad.desc)}</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">👤 ${escapeHtml(ad.authorName)} · 📧 ${escapeHtml(ad.authorEmail)}</p>
+      ${isAuthor ? `<button class="btn btn-danger btn-sm" onclick="deleteAd('${ad.id}')">🗑️ Eliminar anuncio</button>` : ''}
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+      <h3 style="font-size:15px;margin-bottom:10px">💬 Chat seguro</h3>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Escribe un mensaje..." style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;outline:none">
+        <button class="btn btn-primary" onclick="sendMessage('${ad.id}')">Enviar</button>
+      </div>
+      <button class="btn btn-danger btn-sm" style="margin-top:12px" onclick="reportAd()">🚩 Denunciar</button>
+    `;
+    openModal('detailModal');
+    await loadMessages(ad.id);
+    document.getElementById('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMessage(ad.id); });
+  } catch(e) { toast('Error de conexión', true); }
+}
+
+async function loadMessages(adId){
+  try {
+    const res = await fetch(API + '/api/ads/' + adId + '/messages', { headers: authHeaders() });
+    const msgs = await res.json();
+    const box=document.getElementById('chatBox'); if(!box) return;
+    if(!msgs.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; return; }
+    box.innerHTML=msgs.map(m=>{
+      const me=m.from===state.user.email;
+      return `<div class="chat-msg ${me?'me':''}"><div class="bubble">${escapeHtml(m.text)}</div></div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  } catch(e) { }
+}
+
+async function sendMessage(adId){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim(); if(!text)return;
+  input.value='';
+  try {
+    await fetch(API + '/api/ads/' + adId + '/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ text })
+    });
+    await loadMessages(adId);
+  } catch(e) { toast('Error al enviar', true); }
+}
+
+async function deleteAd(id){
+  if(!confirm('¿Seguro que quieres eliminar este anuncio?')) return;
+  try {
+    const res = await fetch(API + '/api/ads/' + id, { method: 'DELETE', headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Error', true); return; }
+    closeModal('detailModal'); toast('Anuncio eliminado'); loadAds();
+  } catch(e) { toast('Error de conexión', true); }
+}
+
+function reportAd(){ toast('🚩 Denuncia registrada. Revisaremos el anuncio.'); closeModal('detailModal'); }
+
+async function checkPaymentReturn(){
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('collection_status') === 'approved' || window.location.pathname.includes('pago-exitoso')){
+    await new Promise(r => setTimeout(r, 2000));
+    toast('✅ Pago confirmado. Tu anuncio será publicado en breve.');
+    window.history.replaceState({}, '', '/');
+    loadAds();
+  }
+}
+
+refreshAuth();
+loadAds();
+checkPaymentReturn();
+
+// --- Lógica del Modo Oscuro / Claro ---
+function initTheme() {
+  const savedTheme = localStorage.getItem('kurdu_theme');
+  const themeToggleBtn = document.getElementById('themeToggle');
+  
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    themeToggleBtn.textContent = '☀️'; // Sol para volver a claro
+  } else {
+    themeToggleBtn.textContent = '🌙'; // Luna para ir a oscuro
+  }
+}
+
+function toggleTheme() {
+  const body = document.body;
+  const themeToggleBtn = document.getElementById('themeToggle');
+  
+  body.classList.toggle('dark-mode');
+  
+  if (body.classList.contains('dark-mode')) {
+    localStorage.setItem('kurdu_theme', 'dark');
+    themeToggleBtn.textContent = '☀️';
+  } else {
+    localStorage.setItem('kurdu_theme', 'light');
+    themeToggleBtn.textContent = '🌙';
+  }
+}
+
+// Iniciar el tema al cargar la página
+initTheme();
+
+async function sendSuggestion() {
+  const type = document.getElementById('suggType').value;
+  const text = document.getElementById('suggText').value.trim();
+
+  if (!text) {
+    toast('Por favor, escribe tu sugerencia', true);
+    return;
+  }
+
+  try {
+    // Enviamos a tu backend (necesitamos agregar esta ruta en server.js)
+    const res = await fetch(API + '/api/suggestions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: type,
+        text: text,
+        userEmail: state.user ? state.user.email : 'Anónimo'
+      })
+    });
+
+    if (!res.ok) throw new Error('Error');
+
+    closeModal('suggestionModal');
+    document.getElementById('suggText').value = ''; // Limpiar
+    toast('✅ ¡Sugerencia enviada! Muchas gracias.');
+  } catch(e) {
+    toast('Error al enviar la sugerencia', true);
+  }
+}
+
+</script>
+</body>
+</html>

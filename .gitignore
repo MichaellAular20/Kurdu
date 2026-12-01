@@ -1,0 +1,5 @@
+.env
+node_modules
+kurdu.db
+kurdu.db-shm
+kurdu.db-wal
