@@ -130,6 +130,7 @@
   .badge-doacao { background:#dcfce7; color:#166534; } 
   .badge-busco { background:#fce7f3; color:#9d174d; }
   .badge-servico { background:#ede9fe; color:#5b21b6; }
+  .badge-aluguel { background:#cffafe; color:#155e75; }
   .card h3 { font-size:17px; margin-bottom:6px; }
   .card p { font-size:14px; color:var(--muted); line-height:1.5; }
   .card-meta { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; align-items: center;}
@@ -353,6 +354,10 @@
     <i data-lucide="car-front"></i> Compra/Venda
   </button>
 
+  <button data-cat="aluguel">
+    <i data-lucide="key-round"></i> Aluguel
+  </button>
+
   <button data-cat="varios">
     <i data-lucide="newspaper"></i> Varios
   </button>
@@ -470,13 +475,14 @@
     <h2>Publicar anúncio</h2>
     <div class="form-group">
       <label>Categoria</label>
-      <select id="pubCat">
-        <option value="emprego">Emprego</option>
-        <option value="servico">Serviço</option>
-        <option value="busco">Busco</option>
-        <option value="varios">Varios (casamento, falecimento, etc)</option>
-        <option value="doacao">Doação</option>
-      </select>
+     <select id="pubCat">
+  <option value="emprego">Emprego</option>
+  <option value="servico">Serviço</option>
+  <option value="busco">Compra/Venda</option>
+  <option value="aluguel">Aluguel</option>
+  <option value="varios">Varios (casamento, falecimento, etc)</option>
+  <option value="doacao">Doação</option>
+</select>
     </div>
     <div class="form-group"><label>Título</label><input type="text" id="pubTitle" maxlength="80"></div>
     <div class="form-group"><label>Descrição</label><textarea id="pubDesc" rows="4" maxlength="500"></textarea></div>
@@ -525,8 +531,14 @@
 
 <script>
 const API = '';
-const CAT_LABELS = { emprego:{t:'Emprego',c:'badge-emprego'}, servico:{t:'Serviço',c:'badge-servico'}, busco:{t:'Busco',c:'badge-busco'}, varios:{t:'Varios',c:'badge-varios'}, doacao:{t:'Doação',c:'badge-doacao'} };
-
+const CAT_LABELS = {
+  emprego: {t:'Emprego', c:'badge-emprego'},
+  servico: {t:'Serviço', c:'badge-servico'},
+  busco: {t:'Compra/Venda', c:'badge-busco'},
+  aluguel: {t:'Aluguel', c:'badge-aluguel'},
+  varios: {t:'Varios', c:'badge-varios'},
+  doacao: {t:'Doação', c:'badge-doacao'}
+};
 let state = {
   user: JSON.parse(localStorage.getItem('aj_user') || 'null'),
   token: localStorage.getItem('aj_token') || null,
