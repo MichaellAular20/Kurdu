@@ -686,9 +686,11 @@ async function confirmPublish() {
     document.getElementById('pixQrImage').src = `data:image/jpeg;base64,${data.qrCodeBase64}`;
     document.getElementById('pixCodeInput').value = data.qrCode;
     
+    // ¡ESTA ES LA LÍNEA QUE FALTABA! Guardamos el ID del pago
+    window.currentPaymentId = data.paymentId; 
+
     closeModal('publishModal');
     openModal('pixModal');
-
   } catch(e) { 
     toast('Error de conexión', true); 
   }
@@ -864,7 +866,7 @@ let currentPaymentId = null; // Variable global para guardar el ID
 // Y justo debajo pon: currentPaymentId = data.paymentId;
 
 async function verifyPayment() {
-  if (!currentPaymentId) {
+  if (!window.currentPaymentId) {
     toast('Error: No se encontró el ID del pago', true);
     return;
   }
@@ -874,14 +876,14 @@ async function verifyPayment() {
     const res = await fetch(API + '/api/payment/verify-manual', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ paymentId: currentPaymentId })
+      body: JSON.stringify({ paymentId: window.currentPaymentId })
     });
     const data = await res.json();
     
     if (res.ok) {
       toast('✅ ¡Pago confirmado! Tu anuncio ha sido publicado.');
       closeModal('pixModal');
-      loadAds(); // Recarga el feed para mostrar el anuncio
+      loadAds(); // Recarga el feed
     } else {
       toast(data.error, true);
     }
