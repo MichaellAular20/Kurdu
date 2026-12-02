@@ -444,27 +444,27 @@
 <div class="modal-overlay" id="suggestionModal">
   <div class="modal">
     <button class="close" onclick="closeModal('suggestionModal')">×</button>
-    <h2>💡 Enviar Sugerencia</h2>
+    <h2>💡 Enviar Sugestão</h2>
     <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">
-      Tu opinión es muy importante para seguir mejorando Kurdu. ¿Qué te gustaría ver o qué podemos mejorar?
+      Sua opinião é muito importante para continuarmos melhorando o Kurdu. O que você gostaria de ver ou o que podemos melhorar?
     </p>
     
     <div class="form-group">
-      <label>¿De qué trata tu sugerencia?</label>
+      <label>Qual é o assunto da sua sugestão?</label>
       <select id="suggType">
-        <option value="mejora">Mejora de la página</option>
-        <option value="nueva_funcion">Nueva función</option>
-        <option value="error">Reportar un error</option>
-        <option value="otro">Otro</option>
+        <option value="mejora">Melhoria da página</option>
+        <option value="nueva_funcion">Nova função</option>
+        <option value="error">Relatar um erro</option>
+        <option value="otro">Outro</option>
       </select>
     </div>
     
     <div class="form-group">
-      <label>Escribe tu mensaje</label>
+      <label>Escreva sua mensagem</label>
       <textarea id="suggText" rows="4" placeholder="Describe tu idea o problema..." maxlength="500"></textarea>
     </div>
 
-    <button class="btn btn-primary" style="width:100%" onclick="sendSuggestion()">Enviar sugerencia</button>
+    <button class="btn btn-primary" style="width:100%" onclick="sendSuggestion()">Enviar sugestão</button>
   </div>
 </div>
 
