@@ -203,7 +203,7 @@ app.post('/api/payment/create', auth, async (req, res) => {
   try {
     const { title, desc, price, cat, imageBase64 } = req.body;
 
-    // Moderar imagen si viene
+    // 1. Moderar imagen si viene
     if (imageBase64) {
       const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
       const buffer = Buffer.from(base64Data, 'base64');
@@ -212,17 +212,20 @@ app.post('/api/payment/create', auth, async (req, res) => {
       if (moderation.blocked) return res.status(400).json({ error: '⚠️ Imagen bloqueada: contenido inapropiado.' });
     }
 
+    // 2. Generar ID y guardar en Supabase ANTES de ir a Mercado Pago
     const pendingId = uid();
-    
-    // Guardar en Supabase
-    await supabase.from('pending_ads').insert([{
+    const { error: dbError } = await supabase.from('pending_ads').insert([{
       id: pendingId,
       ad_data: { title, desc, price, cat, imageUrl: imageBase64 || null },
       user_email: req.user.email
     }]);
 
-    // --- CREACIÓN DIRECTA DEL PAGO PIX ---
-    // Usamos la API de Payment en lugar de Preference
+    if (dbError) {
+      console.error('Error guardando pending_ad:', dbError);
+      return res.status(500).json({ error: 'Error al guardar el anuncio pendiente' });
+    }
+
+    // 3. Crear el pago en Mercado Pago (Pix)
     const payment = new Payment(mpClient);
     const result = await payment.create({
       body: {
@@ -231,15 +234,14 @@ app.post('/api/payment/create', auth, async (req, res) => {
         payment_method_id: 'pix',
         payer: {
           email: req.user.email,
-          first_name: req.user.name.split(' ')[0], // Opcional
-          last_name: req.user.name.split(' ')[1] || 'Silva' // Opcional
+          first_name: req.user.name.split(' ')[0],
+          last_name: req.user.name.split(' ')[1] || 'Silva'
         },
         external_reference: pendingId,
         notification_url: `${process.env.APP_URL}/api/webhook/mercadopago`
       }
     });
 
-    // Mercado Pago nos devuelve el código QR y el código "Copia e Cola"
     const qrCode = result.point_of_interaction.transaction_data.qr_code;
     const qrCodeBase64 = result.point_of_interaction.transaction_data.qr_code_base64;
     const paymentId = result.id;
@@ -247,12 +249,11 @@ app.post('/api/payment/create', auth, async (req, res) => {
     res.json({ 
       ok: true, 
       paymentId,
-      qrCode,         // El texto para copiar y pegar
-      qrCodeBase64    // La imagen del QR
+      qrCode,
+      qrCodeBase64
     });
   } catch (err) {
     console.error('MP Pix Error:', err);
-    // Esto enviará el mensaje real de Mercado Pago a la consola del navegador
     res.status(500).json({ error: 'Error Pix: ' + (err.message || 'Desconocido'), detalle: err });
   }
 });
@@ -267,12 +268,14 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
       if (paymentData.status === 'approved' && paymentData.external_reference) {
         const pendingId = paymentData.external_reference;
         
+        // Buscamos el anuncio en Supabase (ya no en memoria)
         const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
         
         if (pending) {
           const { data: user } = await supabase.from('users').select('*').eq('email', pending.user_email).single();
           
           if (user) {
+            // Publicamos el anuncio
             const { data: newAd } = await supabase.from('ads').insert([{
               cat: pending.ad_data.cat || 'varios',
               title: pending.ad_data.title,
@@ -283,9 +286,11 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
               author_name: user.name
             }]).select().single();
 
+            // Actualizamos el usuario y borramos el pendiente
             await supabase.from('users').update({ has_paid: true }).eq('id', user.id);
             await supabase.from('pending_ads').delete().eq('id', pendingId);
 
+            // Enviar correo
             try {
               await resend.emails.send({
                 from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
@@ -308,19 +313,17 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
 app.post('/api/payment/verify-manual', auth, async (req, res) => {
   try {
     const { paymentId } = req.body;
-    
-    // Buscamos el pago en Mercado Pago
     const payment = new Payment(mpClient);
     const paymentData = await payment.get({ id: paymentId });
 
     if (paymentData.status === 'approved') {
       const pendingId = paymentData.external_reference;
       
-      // Si ya se publicó, no hacemos nada
+      // Si ya está en ads, no hacemos nada
       const { data: alreadyExists } = await supabase.from('ads').select('id').eq('id', pendingId).single();
       if (alreadyExists) return res.json({ ok: true, message: 'Anuncio ya publicado' });
 
-      // Buscamos el pendiente en Supabase
+      // Buscamos en pending_ads
       const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
       
       if (pending) {
@@ -341,7 +344,7 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
           return res.json({ ok: true, message: 'Anuncio publicado con éxito' });
         }
       }
-      return res.status(404).json({ error: 'Pago aprobado, pero no se encontró el pendiente (el servidor se reinició).' });
+      return res.status(404).json({ error: 'Pago aprobado, pero no se encontró el pendiente en la base de datos.' });
     } else {
       return res.status(400).json({ error: 'El pago aún no está aprobado. Estado: ' + paymentData.status });
     }
@@ -350,7 +353,6 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
     res.status(500).json({ error: 'Error al verificar pago' });
   }
 });
-
 // ================= RUTAS DE CHAT =================
 
 app.get('/api/ads/:id/messages', auth, async (req, res) => {
