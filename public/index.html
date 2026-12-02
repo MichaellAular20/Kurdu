@@ -833,21 +833,28 @@ checkPaymentReturn();
 function initTheme() {
   const savedTheme = localStorage.getItem('kurdu_theme');
   const themeToggleBtn = document.getElementById('themeToggle');
-  
+
+  if (!themeToggleBtn) return;
+
   if (savedTheme === 'dark') {
     document.body.classList.add('dark-mode');
-    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>'; // Sol para volver a claro
+    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>';
   } else {
-    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>'; // Luna para ir a oscuro
+    document.body.classList.remove('dark-mode');
+    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>';
   }
+
+  lucide.createIcons();
 }
 
 function toggleTheme() {
   const body = document.body;
   const themeToggleBtn = document.getElementById('themeToggle');
-  
+
+  if (!themeToggleBtn) return;
+
   body.classList.toggle('dark-mode');
-  
+
   if (body.classList.contains('dark-mode')) {
     localStorage.setItem('kurdu_theme', 'dark');
     themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>';
@@ -855,6 +862,8 @@ function toggleTheme() {
     localStorage.setItem('kurdu_theme', 'light');
     themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>';
   }
+
+  lucide.createIcons();
 }
 
 // Iniciar el tema al cargar la página
