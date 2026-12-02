@@ -40,6 +40,12 @@
     background: var(--border);
   }
 
+  .theme-toggle, #shareBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   :root {
     --primary:#2563eb; 
     --primary-dark:#1e40af; 
@@ -98,10 +104,16 @@
 
   /* TABS */
   nav.tabs {
-    background:var(--card); border-bottom:1px solid var(--border);
-    display:flex; gap:4px; padding:0 20px; overflow-x:auto;
-    position:sticky; top:64px; z-index:99;
-  }
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  gap:4px;
+  padding:0 20px;
+  overflow-x:auto;
+  position:sticky;
+  top:65;
+  z-index:99;
+}
   nav.tabs button {
     background:none; border:none; padding:14px 18px; cursor:pointer;
     font-size:14px; font-weight:600; color:var(--muted);
@@ -308,79 +320,72 @@
   color: #38bdf8;
 }
 
+@media (max-width: 600px) {
+  nav.tabs {
+    top: 120px;
+  }
+}
+
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
-<header style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px;">
-  <!-- Efecto de luz en la esquina del Logo -->
-  <div class="glow-effect" style="position: absolute; top: 0; left: 0; width: 300px; height: 100%; z-index: 0; pointer-events: none;">
+<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--border);">
+  <div class="glow-effect" style="position:absolute; top:0; left:0; width:300px; height:100%; z-index:0; pointer-events:none;">
     <div class="glow-pink"></div>
     <div class="glow-blue"></div>
   </div>
 
-  <!-- Logo -->
-  <div class="logo-container" style="position: relative; z-index: 1;">
+  <div class="logo-container" style="position:relative; z-index:1;">
     <img src="kurdu B.png" alt="Logo Kurdu">
   </div>
-  
-  <!-- Barra de Búsqueda -->
-<div class="search-bar" style="position: relative; z-index: 1; flex: 1; margin: 0 20px;">
-  <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
-  <button onclick="doSearch()" aria-label="Buscar">
-    <i data-lucide="search"></i>
-  </button>
-</div>
-  
-  <!-- Botones y Modo Oscuro -->
-  <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;">
-    <div id="authArea" style="display: flex; gap: 8px;">
+
+  <div class="search-bar" style="position:relative; z-index:1; flex:1; margin:0 20px;">
+    <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
+    <button onclick="doSearch()" aria-label="Buscar">
+      <i data-lucide="search"></i>
+    </button>
+  </div>
+
+  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:12px;">
+    <div id="authArea" style="display:flex; gap:8px;">
       <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
     </div>
-    
-    <!-- Botón de Modo Oscuro -->
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;">
+
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer;">
       <i data-lucide="moon"></i>
     </button>
-  </div>
-</header>
-  <!-- ... tu logo y buscador ... -->
-  
-  <div id="authArea">
-    <!-- Tus botones de Entrar/Cadastrar ya están aquí -->
-  </div>
-  </button>
-</header>
 
+  <!-- Botón de Compartir -->
+<button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;">
+  <i data-lucide="share-2"></i>
+</button>
+
+  </div>
 </header>
 
 <nav class="tabs" id="tabsNav">
   <button class="active" data-cat="all">
     <i data-lucide="house"></i> Feed
   </button>
-
   <button data-cat="emprego">
     <i data-lucide="briefcase-business"></i> Empregos
   </button>
-
   <button data-cat="servico">
     <i data-lucide="wrench"></i> Serviços
   </button>
-
   <button data-cat="busco">
     <i data-lucide="car-front"></i> Compra/Venda
   </button>
-
   <button data-cat="aluguel">
     <i data-lucide="key-round"></i> Aluguel
   </button>
-
   <button data-cat="varios">
     <i data-lucide="newspaper"></i> Varios
   </button>
-
   <button data-cat="doacao">
     <i data-lucide="heart"></i> Doações
   </button>
@@ -982,11 +987,32 @@ async function verifyPayment() {
   }
 }
 
+async function sharePage() {
+  // Si el navegador soporta la API nativa de compartir (celulares)
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Kurdu - Classificados',
+        text: '¡Descubra vagas, serviços e oportunidades na sua comunidade!',
+        url: window.location.origin
+      });
+    } catch (error) {
+      console.log('Compartir cancelado por el usuario', error);
+    }
+  } else {
+    // Si está en computadora, copiamos el enlace al portapapeles
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      toast('✅ Enlace copiado al portapapeles. ¡Pégalo donde quieras!');
+    } catch (err) {
+      // Si falla la copia, mostramos un aviso con el enlace
+      prompt('Copia este enlace para compartir:', window.location.origin);
+    }
+  }
+}
 </script>
-
 <script>
   lucide.createIcons();
 </script>
-
 </body>
 </html>
