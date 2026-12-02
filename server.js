@@ -178,7 +178,7 @@ app.post('/api/suggestions', async (req, res) => {
     // Enviar el correo usando Resend
     await resend.emails.send({
       from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
-      to: 'kurdusugerencias@gmail.com', 
+      to: 'aular.ads@gmail.com', 
       subject: `💡 Nueva sugerencia (${type}) en Kurdu`,
       html: `
         <h2>Nueva sugerencia recibida</h2>
