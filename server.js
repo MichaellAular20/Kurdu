@@ -304,6 +304,53 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
   }
 });
 
+// NUEVA RUTA: Verificar pago manualmente (Salvavidas)
+app.post('/api/payment/verify-manual', auth, async (req, res) => {
+  try {
+    const { paymentId } = req.body;
+    
+    // Buscamos el pago en Mercado Pago
+    const payment = new Payment(mpClient);
+    const paymentData = await payment.get({ id: paymentId });
+
+    if (paymentData.status === 'approved') {
+      const pendingId = paymentData.external_reference;
+      
+      // Si ya se publicó, no hacemos nada
+      const { data: alreadyExists } = await supabase.from('ads').select('id').eq('id', pendingId).single();
+      if (alreadyExists) return res.json({ ok: true, message: 'Anuncio ya publicado' });
+
+      // Buscamos el pendiente en Supabase
+      const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
+      
+      if (pending) {
+        const { data: user } = await supabase.from('users').select('*').eq('email', pending.user_email).single();
+        
+        if (user) {
+          await supabase.from('ads').insert([{
+            cat: pending.ad_data.cat || 'varios',
+            title: pending.ad_data.title,
+            description: pending.ad_data.desc,
+            price: pending.ad_data.price || '',
+            image_url: pending.ad_data.imageUrl,
+            author_email: user.email,
+            author_name: user.name
+          }]);
+          
+          await supabase.from('pending_ads').delete().eq('id', pendingId);
+          return res.json({ ok: true, message: 'Anuncio publicado con éxito' });
+        }
+      }
+      return res.status(404).json({ error: 'Pago aprobado, pero no se encontró el pendiente (el servidor se reinició).' });
+    } else {
+      return res.status(400).json({ error: 'El pago aún no está aprobado. Estado: ' + paymentData.status });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al verificar pago' });
+  }
+});
+
 // ================= RUTAS DE CHAT =================
 
 app.get('/api/ads/:id/messages', auth, async (req, res) => {

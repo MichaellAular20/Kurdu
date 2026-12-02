@@ -484,6 +484,8 @@
   </div>
 </div>
 
+<button class="btn btn-accent" style="width:100%; margin-top:15px;" onclick="verifyPayment()">✅ Já paguei, publicar anúncio</button>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -853,6 +855,39 @@ function copyPixCode() {
   input.setSelectionRange(0, 99999); // Para móviles
   document.execCommand("copy");
   toast('✅ Código Pix copiado!', false);
+}
+
+let currentPaymentId = null; // Variable global para guardar el ID
+
+// (Dentro de confirmPublish, cuando recibas la data, guarda el ID)
+// Busca la línea: document.getElementById('pixCodeInput').value = data.qrCode;
+// Y justo debajo pon: currentPaymentId = data.paymentId;
+
+async function verifyPayment() {
+  if (!currentPaymentId) {
+    toast('Error: No se encontró el ID del pago', true);
+    return;
+  }
+
+  toast('Verificando pago...');
+  try {
+    const res = await fetch(API + '/api/payment/verify-manual', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ paymentId: currentPaymentId })
+    });
+    const data = await res.json();
+    
+    if (res.ok) {
+      toast('✅ ¡Pago confirmado! Tu anuncio ha sido publicado.');
+      closeModal('pixModal');
+      loadAds(); // Recarga el feed para mostrar el anuncio
+    } else {
+      toast(data.error, true);
+    }
+  } catch (e) {
+    toast('Error al verificar', true);
+  }
 }
 
 </script>
