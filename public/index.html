@@ -273,7 +273,16 @@
     100% { transform: scale(1.1) translate(-20px, 30px); opacity: 0.6; }
   }
 
+.tabs button i {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
 </style>
+<script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
@@ -319,12 +328,29 @@
 </header>
 
 <nav class="tabs" id="tabsNav">
-  <button class="active" data-cat="all">🏠 Feed</button>
-  <button data-cat="emprego">💼 Empregos</button>
-  <button data-cat="servico">🛠️ Serviços</button>
-  <button data-cat="busco">🚗 Busco</button>
-  <button data-cat="varios">📰 Varios</button>
-  <button data-cat="doacao">❤️ Doações</button>
+  <button class="active" data-cat="all">
+    <i data-lucide="house"></i> Feed
+  </button>
+
+  <button data-cat="emprego">
+    <i data-lucide="briefcase-business"></i> Empregos
+  </button>
+
+  <button data-cat="servico">
+    <i data-lucide="wrench"></i> Serviços
+  </button>
+
+  <button data-cat="busco">
+    <i data-lucide="car-front"></i> Compra/Venda
+  </button>
+
+  <button data-cat="varios">
+    <i data-lucide="newspaper"></i> Varios
+  </button>
+
+  <button data-cat="doacao">
+    <i data-lucide="heart"></i> Doações
+  </button>
 </nav>
 
 <main>
@@ -893,5 +919,10 @@ async function verifyPayment() {
 }
 
 </script>
+
+<script>
+  lucide.createIcons();
+</script>
+
 </body>
 </html>
