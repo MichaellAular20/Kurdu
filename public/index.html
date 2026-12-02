@@ -281,6 +281,13 @@
   margin-right: 5px;
 }
 
+.fab-small i {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+  color: #38bdf8;
+}
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -299,10 +306,12 @@
   </div>
   
   <!-- Barra de Búsqueda -->
-  <div class="search-bar" style="position: relative; z-index: 1; flex: 1; margin: 0 20px;">
-    <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
-    <button onclick="doSearch()">🔍</button>
-  </div>
+<div class="search-bar" style="position: relative; z-index: 1; flex: 1; margin: 0 20px;">
+  <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
+  <button onclick="doSearch()" aria-label="Buscar">
+    <i data-lucide="search"></i>
+  </button>
+</div>
   
   <!-- Botones y Modo Oscuro -->
   <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;">
@@ -313,7 +322,7 @@
     
     <!-- Botón de Modo Oscuro -->
     <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;">
-      🌙
+      <i data-lucide="moon"></i>
     </button>
   </div>
 </header>
@@ -382,8 +391,8 @@
   }
 </style>
 <!-- Botón de Sugerencias (FAB pequeño) -->
-<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia">
-  💡
+<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia" aria-label="Enviar sugerencia">
+  <i data-lucide="lightbulb"></i>
 </button>
 
 <!-- Botón original de anunciar -->
@@ -596,12 +605,17 @@ function logout(){
 function refreshAuth(){
   const area=document.getElementById('authArea');
   if(state.user){
-    area.innerHTML=`<span style="font-size:14px;margin-right:8px">👤 ${escapeHtml(state.user.name.split(' ')[0])}</span>
+    area.innerHTML=`<span style="font-size:14px;margin-right:8px;display:inline-flex;align-items:center;gap:6px">
+      <i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>
+      ${escapeHtml(state.user.name.split(' ')[0])}
+    </span>
       <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
   } else {
     area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
   }
+
+  lucide.createIcons();
 }
 
 async function loadAds(){
@@ -822,9 +836,9 @@ function initTheme() {
   
   if (savedTheme === 'dark') {
     document.body.classList.add('dark-mode');
-    themeToggleBtn.textContent = '☀️'; // Sol para volver a claro
+    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>'; // Sol para volver a claro
   } else {
-    themeToggleBtn.textContent = '🌙'; // Luna para ir a oscuro
+    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>'; // Luna para ir a oscuro
   }
 }
 
@@ -836,10 +850,10 @@ function toggleTheme() {
   
   if (body.classList.contains('dark-mode')) {
     localStorage.setItem('kurdu_theme', 'dark');
-    themeToggleBtn.textContent = '☀️';
+    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>';
   } else {
     localStorage.setItem('kurdu_theme', 'light');
-    themeToggleBtn.textContent = '🌙';
+    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>';
   }
 }
 
