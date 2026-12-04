@@ -121,6 +121,58 @@ app.post('/api/login', async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Error interno' }); 
   }
+}); // <--- AQUÍ TERMINA /api/login
+
+// Obtener datos del perfil
+app.get('/api/user/profile', auth, async (req, res) => {
+  try {
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('name, email, doc_type, doc, avatar_url')
+      .eq('id', req.user.id)
+      .single();
+      
+    if (error) throw error;
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao carregar perfil' });
+  }
+});
+
+// Actualizar perfil (Nombre y Foto)
+app.put('/api/user/profile', auth, upload.single('avatar'), async (req, res) => {
+  try {
+    const { name } = req.body;
+    let avatarUrl = undefined;
+
+    if (!name) return res.status(400).json({ error: 'Nome é obrigatório' });
+
+    // Si el usuario subió una nueva foto, la moderamos y guardamos
+    if (req.file) {
+      const moderation = await moderateImage(req.file.buffer, req.file.mimetype);
+      if (moderation.blocked) {
+        return res.status(400).json({ error: '⚠️ Foto bloqueada: conteúdo inapropriado.' });
+      }
+      const base64 = req.file.buffer.toString('base64');
+      avatarUrl = `data:${req.file.mimetype};base64,${base64}`;
+    }
+
+    // Preparamos los datos a actualizar
+    const updateData = { name };
+    if (avatarUrl) updateData.avatar_url = avatarUrl;
+
+    const { error } = await supabase
+      .from('users')
+      .update(updateData)
+      .eq('id', req.user.id);
+
+    if (error) throw error;
+
+    res.json({ ok: true, name, avatar_url: avatarUrl });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erro ao atualizar perfil' });
+  }
 });
 
 async function auth(req, res, next) {

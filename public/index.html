@@ -438,7 +438,7 @@
     <div id="card-image-container" style="width: 100%; border-radius: 30px; overflow: hidden; margin-bottom: 40px; display: flex; justify-content: center; align-items: center; background: #111827;">
       <img id="card-image" src="" style="width: 100%; height: auto; max-height: 800px; object-fit: cover;">
     </div>
-    <p id="card-desc" style="font-size: 40px; color: #9ca3af; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">Descrição</p>
+    <p id="card-desc" style="font-size: 40px; color: #9ca3af; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">Descrição</p>
   </div>
   <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #374151; padding-top: 40px;">
     <div>
@@ -450,6 +450,31 @@
       <div id="card-author" style="font-size: 32px; font-weight: bold;">Nombre</div>
       <div style="font-size: 24px; color: #2563eb; margin-top: 15px;">kurdu.onrender.com</div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: MI PERFIL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('profileModal')">×</button>
+    <h2>Meu Perfil</h2>
+    
+    <div style="text-align: center; margin-bottom: 20px;">
+      <img id="profileAvatarPreview" src="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); background: #eee; display: none; margin: 0 auto;">
+      <div id="profileAvatarPlaceholder" style="width: 100px; height: 100px; border-radius: 50%; background: var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto;">👤</div>
+    </div>
+
+    <div class="form-group">
+      <label>Nome completo</label>
+      <input type="text" id="profileNameInput">
+    </div>
+
+    <div class="form-group">
+      <label>Foto de perfil (opcional)</label>
+      <input type="file" id="profileImageFile" accept="image/*" onchange="previewProfileImage(event)">
+    </div>
+
+    <button class="btn btn-primary" style="width:100%" onclick="saveProfile()">Salvar Alterações</button>
   </div>
 </div>
 
@@ -543,10 +568,15 @@ function logout(){
 function refreshAuth(){
   const area=document.getElementById('authArea');
   if(state.user){
-    area.innerHTML=`<span style="font-size:14px;margin-right:8px;display:inline-flex;align-items:center;gap:6px">
-      <i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>
-      ${escapeHtml(state.user.name.split(' ')[0])}
-    </span>
+    const avatarHtml = state.user.avatar_url 
+      ? `<img src="${state.user.avatar_url}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">`
+      : `<i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>`;
+
+    area.innerHTML = `
+      <div onclick="openProfile()" style="cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: var(--bg); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border);">
+        ${avatarHtml}
+        ${escapeHtml(state.user.name.split(' ')[0])}
+      </div>
       <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
   } else {
     area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
@@ -941,6 +971,91 @@ async function sharePage() {
     } catch (err) {
       prompt('Copia este enlace para compartir:', window.location.origin);
     }
+  }
+}
+
+let newProfileAvatarBase64 = null;
+
+async function openProfile() {
+  if (!state.user) return;
+  
+  // Limpiar previews
+  newProfileAvatarBase64 = null;
+  document.getElementById('profileImageFile').value = '';
+  
+  // Llenar datos actuales
+  document.getElementById('profileNameInput').value = state.user.name;
+  
+  const imgPreview = document.getElementById('profileAvatarPreview');
+  const placeholder = document.getElementById('profileAvatarPlaceholder');
+  
+  if (state.user.avatar_url) {
+    imgPreview.src = state.user.avatar_url;
+    imgPreview.style.display = 'block';
+    placeholder.style.display = 'none';
+  } else {
+    imgPreview.style.display = 'none';
+    placeholder.style.display = 'flex';
+  }
+
+  openModal('profileModal');
+}
+
+function previewProfileImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    newProfileAvatarBase64 = e.target.result;
+    const imgPreview = document.getElementById('profileAvatarPreview');
+    imgPreview.src = e.target.result;
+    imgPreview.style.display = 'block';
+    document.getElementById('profileAvatarPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveProfile() {
+  const name = document.getElementById('profileNameInput').value.trim();
+  if (!name) { toast('O nome não pode estar vazio', true); return; }
+
+  const formData = new FormData();
+  formData.append('name', name);
+  
+  // Si hay una nueva imagen seleccionada, la convertimos a archivo
+  if (newProfileAvatarBase64) {
+    const res = await fetch(newProfileAvatarBase64);
+    const blob = await res.blob();
+    formData.append('avatar', blob, 'avatar.jpg');
+  }
+
+  try {
+    toast('Salvando...');
+    const response = await fetch(API + '/api/user/profile', {
+      method: 'PUT',
+      headers: { ...authHeaders() }, // Importante: NO poner Content-Type con FormData
+      body: formData
+    });
+
+    const data = await response.json();
+    
+    if (!response.ok) {
+      toast(data.error || 'Erro ao salvar', true);
+      return;
+    }
+
+    // Actualizar el estado local y el localStorage
+    state.user.name = data.name;
+    if (data.avatar_url) state.user.avatar_url = data.avatar_url;
+    localStorage.setItem('aj_user', JSON.stringify(state.user));
+
+    closeModal('profileModal');
+    refreshAuth(); // Refrescar header
+    toast('✅ Perfil atualizado com sucesso!');
+
+  } catch (error) {
+    toast('Erro de conexão', true);
   }
 }
 
