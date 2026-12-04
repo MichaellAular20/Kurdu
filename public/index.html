@@ -253,6 +253,32 @@
     box-sizing: border-box;
     overflow: hidden;
   }
+
+/* CONTADOR GLOBAL DE VISITAS */
+.site-visits {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  max-width: 900px;
+  margin: 12px auto 0;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.site-visits i {
+  width: 17px;
+  height: 17px;
+  color: var(--primary);
+}
+
+.site-visits strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 </style>
 </head>
 <body>
@@ -299,6 +325,13 @@
   <button data-cat="varios"><i data-lucide="newspaper"></i> Especiais</button>
   <button data-cat="doacao"><i data-lucide="heart"></i> Doações</button>
 </nav>
+
+<!-- CONTADOR GLOBAL DE VISITAS -->
+<div class="site-visits">
+  <i data-lucide="eye"></i>
+  <strong id="siteVisitsCount">...</strong>
+  <span>visitas a Kurdu</span>
+</div>
 
 <main>
   <div style="text-align: center; margin-bottom: 30px; padding: 40px 20px; background: linear-gradient(135deg, var(--card) 0%, var(--bg) 100%); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
@@ -482,6 +515,33 @@
 
 <script>
 const API = '';
+
+// REGISTRAR Y MOSTRAR VISITAS GLOBALES
+async function registerSiteVisit() {
+  const counter = document.getElementById('siteVisitsCount');
+
+  if (!counter) return;
+
+  try {
+    const response = await fetch(API + '/api/visits', {
+      method: 'POST',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('No se pudo registrar la visita');
+    }
+
+    const data = await response.json();
+
+    counter.textContent = Number(data.visits).toLocaleString('pt-BR');
+
+  } catch (error) {
+    console.error('Error en el contador de visitas:', error);
+    counter.textContent = '—';
+  }
+}
+
 const CAT_LABELS = {
   emprego: {t:'Emprego', c:'badge-emprego'},
   servico: {t:'Serviço', c:'badge-servico'},
@@ -822,6 +882,7 @@ async function checkPaymentReturn(){
 refreshAuth();
 loadAds();
 checkPaymentReturn();
+registerSiteVisit();
 
 function initTheme() {
   const savedTheme = localStorage.getItem('kurdu_theme');

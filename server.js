@@ -484,6 +484,20 @@ app.put('/api/messages/:id/hide', auth, async (req, res) => {
 
 // ================= SERVIDOR =================
 
+// CONTADOR GLOBAL DE VISITAS
+app.post('/api/visits', async (req, res) => {
+  try {
+    const { data, error } = await supabase.rpc('increment_site_visits');
+
+    if (error) throw error;
+
+    res.json({ visits: data });
+  } catch (error) {
+    console.error('Error registrando visita:', error);
+    res.status(500).json({ error: 'No se pudo registrar la visita' });
+  }
+});
+
 // Enviar el index.html si no es una ruta de API
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
