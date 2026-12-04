@@ -357,8 +357,14 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
 // ================= RUTAS DE CHAT =================
 
 app.get('/api/ads/:id/messages', auth, async (req, res) => {
-  const { data } = await supabase.from('messages').select('*').eq('ad_id', req.params.id).order('created_at', { ascending: true });
-  const mapped = (data || []).map(m => ({ from: m.sender_email, text: m.text, date: m.created_at }));
+  const { data } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('ad_id', req.params.id)
+    .eq('is_hidden', false) // <--- SOLO MOSTRAR LOS NO OCULTOS
+    .order('created_at', { ascending: true });
+    
+  const mapped = (data || []).map(m => ({ id: m.id, from: m.sender_email, text: m.text, date: m.created_at }));
   res.json(mapped);
 });
 
@@ -367,6 +373,44 @@ app.post('/api/ads/:id/messages', auth, async (req, res) => {
   if (!text?.trim()) return res.status(400).json({ error: 'Vacío' });
 
   await supabase.from('messages').insert([{ ad_id: req.params.id, sender_email: req.user.email, text: text.trim() }]);
+
+  // Ocultar un mensaje (solo el autor del anuncio o el creador del mensaje)
+app.put('/api/messages/:id/hide', auth, async (req, res) => {
+  try {
+    const messageId = req.params.id;
+    const userEmail = req.user.email;
+
+    // 1. Buscar el mensaje y el anuncio asociado
+    const { data: message, error: msgError } = await supabase
+      .from('messages')
+      .select('*, ads(author_email)')
+      .eq('id', messageId)
+      .single();
+
+    if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
+
+    // 2. Verificar permisos: Es el que envió el mensaje O el dueño del anuncio
+    const isSender = message.sender_email === userEmail;
+    const isAdOwner = message.ads.author_email === userEmail;
+
+    if (!isSender && !isAdOwner) {
+      return res.status(403).json({ error: 'Você não tem permissão para ocultar esta mensagem.' });
+    }
+
+    // 3. Aplicar borrado lógico (Soft Delete)
+    const { error: updateError } = await supabase
+      .from('messages')
+      .update({ is_hidden: true })
+      .eq('id', messageId);
+
+    if (updateError) throw updateError;
+
+    res.json({ ok: true, message: 'Mensagem ocultada com sucesso' });
+  } catch (err) {
+    console.error('Error hiding message:', err);
+    res.status(500).json({ error: 'Erro interno ao ocultar mensagem' });
+  }
+});
   
   // Respuesta automática de prueba
   setTimeout(async () => {

@@ -513,14 +513,14 @@
     <div class="form-group"><label>Descrição</label><textarea id="pubDesc" rows="4" maxlength="500"></textarea></div>
     <div class="form-group"><label>Preço / Valor (opcional)</label><input type="text" id="pubPrice" placeholder="Ex: R$ 20.000 ou Grátis"></div>
     <div class="form-group">
-      <label>Imagen (opcional)</label>
+      <label>Imagem (opcional)</label>
       <input type="file" id="pubImage" accept="image/*" onchange="handleImagePreview(event)">
       <div id="imagePreview"></div>
       <div class="error-msg" id="imageError"></div>
     </div>
     
-    <div class="pay-box" id="payBox">💳 <strong>Taxa de publicación Kurdu:</strong> R$ 5,10<br><small>Serás redirigido a Mercado Pago para completar el pago.</small></div>
-    <button class="btn btn-accent" style="width:100%" onclick="confirmPublish()">Pagar R$ 5,10 y publicar</button>
+    <div class="pay-box" id="payBox">💳 <strong>Taxa de publicação Kurdu:</strong> R$ 5,10<br><small>Você será redirecionado ao Mercado Pago para concluir o pagamento.</small></div>
+    <button class="btn btn-accent" style="width:100%" onclick="confirmPublish()">Pagar R$ 5,10 e publicar</button>
   </div>
 </div>
 
@@ -823,18 +823,50 @@ async function openDetail(id){
   } catch(e) { toast('Error de conexión', true); }
 }
 
-async function loadMessages(adId){
+async function loadMessages(adId, isAdOwner){
   try {
     const res = await fetch(API + '/api/ads/' + adId + '/messages', { headers: authHeaders() });
     const msgs = await res.json();
     const box=document.getElementById('chatBox'); if(!box) return;
-    if(!msgs.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; return; }
+    
+    if(!msgs.length){ 
+      box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; 
+      return; 
+    }
+
     box.innerHTML=msgs.map(m=>{
       const me=m.from===state.user.email;
-      return `<div class="chat-msg ${me?'me':''}"><div class="bubble">${escapeHtml(m.text)}</div></div>`;
+      // Si el usuario es el dueño del anuncio, puede ocultar cualquier mensaje. Si no, solo los suyos.
+      const canDelete = isAdOwner || me; 
+      
+      return `
+        <div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}">
+          <div class="bubble">${escapeHtml(m.text)}</div>
+          ${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:10px; cursor:pointer; margin-top:2px;">Ocultar</button>` : ''}
+        </div>`;
     }).join('');
     box.scrollTop = box.scrollHeight;
   } catch(e) { }
+}
+
+async function hideMessage(messageId, adId, isAdOwner) {
+  if(!confirm('Tem certeza que deseja ocultar esta mensagem para todos?')) return;
+  
+  try {
+    const res = await fetch(`${API}/api/messages/${messageId}/hide`, {
+      method: 'PUT',
+      headers: { ...authHeaders() }
+    });
+    
+    if(res.ok) {
+      toast('Mensagem ocultada');
+      await loadMessages(adId, isAdOwner); // Recargar el chat
+    } else {
+      toast('Erro ao ocultar mensagem', true);
+    }
+  } catch(e) {
+    toast('Erro de conexão', true);
+  }
 }
 
 async function sendMessage(adId){
