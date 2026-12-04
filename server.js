@@ -361,10 +361,16 @@ app.get('/api/ads/:id/messages', auth, async (req, res) => {
     .from('messages')
     .select('*')
     .eq('ad_id', req.params.id)
-    .eq('is_hidden', false) // <--- SOLO MOSTRAR LOS NO OCULTOS
+    .eq('is_hidden', false) // Solo mostramos los no ocultos
     .order('created_at', { ascending: true });
     
-  const mapped = (data || []).map(m => ({ id: m.id, from: m.sender_email, text: m.text, date: m.created_at }));
+  // IMPORTANTE: Asegurarse de incluir el 'id' en el mapeo
+  const mapped = (data || []).map(m => ({ 
+    id: m.id, 
+    from: m.sender_email, 
+    text: m.text, 
+    date: m.created_at 
+  }));
   res.json(mapped);
 });
 
@@ -389,15 +395,14 @@ app.put('/api/messages/:id/hide', auth, async (req, res) => {
 
     if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
 
-    // 2. Verificar permisos: Es el que envió el mensaje O el dueño del anuncio
-    const isSender = message.sender_email === userEmail;
+    // 2. Verificar permiso: SOLO el dueño del anuncio puede ocultar mensajes
     const isAdOwner = message.ads.author_email === userEmail;
 
-    if (!isSender && !isAdOwner) {
-      return res.status(403).json({ error: 'Você não tem permissão para ocultar esta mensagem.' });
+    if (!isAdOwner) {
+      return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
     }
 
-    // 3. Aplicar borrado lógico (Soft Delete)
+    // 3. Aplicar borrado lógico
     const { error: updateError } = await supabase
       .from('messages')
       .update({ is_hidden: true })

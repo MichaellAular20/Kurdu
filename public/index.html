@@ -836,8 +836,8 @@ async function loadMessages(adId, isAdOwner){
 
     box.innerHTML=msgs.map(m=>{
       const me=m.from===state.user.email;
-      // Si el usuario es el dueño del anuncio, puede ocultar cualquier mensaje. Si no, solo los suyos.
-      const canDelete = isAdOwner || me; 
+      // 👇 LA MAGIA ESTÁ AQUÍ: SOLO EL DUEÑO DEL ANUNCIO PUEDE BORRAR
+      const canDelete = isAdOwner; 
       
       return `
         <div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}">
