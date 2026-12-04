@@ -279,6 +279,31 @@
   font-weight: 700;
 }
 
+/* INDICADOR DE CUENTAS REGISTRADAS */
+.registered-users {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 900px;
+  margin: 8px auto 0;
+  padding: 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.registered-users i {
+  width: 19px;
+  height: 19px;
+  color: var(--primary);
+}
+
+.registered-users strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
 </style>
 </head>
 <body>
@@ -331,6 +356,13 @@
   <i data-lucide="eye"></i>
   <strong id="siteVisitsCount">...</strong>
   <span>visitas a Kurdu</span>
+</div>
+
+<!-- TOTAL DE CUENTAS REGISTRADAS -->
+<div class="registered-users">
+  <i data-lucide="users"></i>
+  <strong id="registeredUsersCount">...</strong>
+  <span>contas registradas</span>
 </div>
 
 <main>
@@ -515,6 +547,36 @@
 
 <script>
 const API = '';
+
+// CONSULTAR TOTAL DE CUENTAS REGISTRADAS
+async function loadRegisteredUsersCount() {
+  const counter = document.getElementById('registeredUsersCount');
+
+  if (!counter) return;
+
+  try {
+    const response = await fetch(API + '/api/users/count', {
+      method: 'GET',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('No se pudo consultar el total de cuentas');
+    }
+
+    const data = await response.json();
+
+    counter.textContent = Number(data.total).toLocaleString('pt-BR');
+
+  } catch (error) {
+    console.error('Error consultando cuentas registradas:', error);
+    counter.textContent = '—';
+  }
+}
+
+// CONSULTA INICIAL Y ACTUALIZACIÓN AUTOMÁTICA
+loadRegisteredUsersCount();
+setInterval(loadRegisteredUsersCount, 30000);
 
 // REGISTRAR Y MOSTRAR VISITAS GLOBALES
 async function registerSiteVisit() {

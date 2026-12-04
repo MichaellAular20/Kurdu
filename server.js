@@ -498,6 +498,24 @@ app.post('/api/visits', async (req, res) => {
   }
 });
 
+// TOTAL DE CUENTAS REGISTRADAS
+app.get('/api/users/count', async (req, res) => {
+  try {
+    const { data, error } = await supabase.rpc(
+      'get_registered_users_count'
+    );
+
+    if (error) throw error;
+
+    res.json({ total: Number(data) });
+  } catch (error) {
+    console.error('Error contando usuarios:', error);
+    res.status(500).json({
+      error: 'No se pudo consultar el total de cuentas'
+    });
+  }
+});
+
 // Enviar el index.html si no es una ruta de API
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
