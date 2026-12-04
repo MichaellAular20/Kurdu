@@ -357,14 +357,16 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
 // ================= RUTAS DE CHAT =================
 
 app.get('/api/ads/:id/messages', auth, async (req, res) => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('messages')
     .select('*')
     .eq('ad_id', req.params.id)
-    .eq('is_hidden', false) // Solo mostramos los no ocultos
+    .eq('is_hidden', false) // Ocultar los borrados
     .order('created_at', { ascending: true });
     
-  // IMPORTANTE: Asegurarse de incluir el 'id' en el mapeo
+  if (error) return res.status(500).json({ error: error.message });
+  
+  // IMPORTANTE: Devolver el ID
   const mapped = (data || []).map(m => ({ 
     id: m.id, 
     from: m.sender_email, 

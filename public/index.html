@@ -818,12 +818,15 @@ async function openDetail(id){
       <button class="btn btn-danger btn-sm" style="margin-top:12px" onclick="reportAd()">🚩 Denunciar</button>
     `;
     openModal('detailModal');
-    await loadMessages(ad.id);
+    await loadMessages(ad.id, isAuthor);
     document.getElementById('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMessage(ad.id); });
   } catch(e) { toast('Error de conexión', true); }
 }
 
 async function loadMessages(adId, isAdOwner){
+  // Este mensaje te dirá en la consola (F12) si estás reconocido como el dueño
+  console.log("¿El usuario actual es el dueño del anuncio?:", isAdOwner);
+
   try {
     const res = await fetch(API + '/api/ads/' + adId + '/messages', { headers: authHeaders() });
     const msgs = await res.json();
@@ -836,17 +839,19 @@ async function loadMessages(adId, isAdOwner){
 
     box.innerHTML=msgs.map(m=>{
       const me=m.from===state.user.email;
-      // 👇 LA MAGIA ESTÁ AQUÍ: SOLO EL DUEÑO DEL ANUNCIO PUEDE BORRAR
-      const canDelete = isAdOwner; 
+      // Solo el dueño del anuncio puede ver el botón
+      const canDelete = isAdOwner === true; 
       
       return `
         <div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}">
           <div class="bubble">${escapeHtml(m.text)}</div>
-          ${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:10px; cursor:pointer; margin-top:2px;">Ocultar</button>` : ''}
+          ${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;">🚫 Ocultar</button>` : ''}
         </div>`;
     }).join('');
     box.scrollTop = box.scrollHeight;
-  } catch(e) { }
+  } catch(e) { 
+    console.error("Error cargando mensajes:", e);
+  }
 }
 
 async function hideMessage(messageId, adId, isAdOwner) {
