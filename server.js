@@ -127,7 +127,7 @@ app.post('/api/login', async (req, res) => {
 // Verificar si el usuario actual es admin (para el frontend)
 app.get('/api/admin/check', auth, (req, res) => {
   // 👇 REEMPLAZA ESTO CON TU ID REAL DE SUPABASE
-  const ADMIN_USER_ID = 'TU-UUID-DE-ADMIN-AQUI'; 
+  const ADMIN_USER_ID = 'dadc636c-9135-49da-82e2-bd646280b752'; 
   
   if (req.user.id === ADMIN_USER_ID) {
     return res.json({ isAdmin: true });
