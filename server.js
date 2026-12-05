@@ -1,4 +1,3 @@
-
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -55,7 +54,7 @@ async function moderateImage(buffer, mimetype) {
     const nudity = data.nudity || {};
     const offensive = data.offensive || {};
 
-    const blocked = (nudity.sexual_activity > 0.5) || (nudity.sexual_display > 0.5) || 
+    const blocked = (nudity.sexual_activity > 0.5) || (nudity.sexual_display > 0.5) ||
                     (nudity.erotica > 0.5) || (offensive.prob > 0.7);
 
     return { blocked };
@@ -99,9 +98,9 @@ app.post('/api/register', async (req, res) => {
     } catch (e) { console.warn('Email falló:', e.message); }
 
     res.json({ ok: true, user: { id: data.id, name: data.name, email: data.email, docType: data.doc_type, hasPaid: data.has_paid } });
-  } catch (err) { 
+  } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Error interno' }); 
+    res.status(500).json({ error: 'Error interno' });
   }
 });
 
@@ -109,7 +108,7 @@ app.post('/api/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     const { data: user, error } = await supabase.from('users').select('*').eq('email', email.toLowerCase().trim()).single();
-    
+
     if (error || !user) return res.status(401).json({ error: 'Credenciales inválidas' });
 
     const valid = await bcrypt.compare(password, user.password_hash);
@@ -117,11 +116,68 @@ app.post('/api/login', async (req, res) => {
 
     const token = Buffer.from(`${user.id}:${Date.now()}`).toString('base64');
     res.json({ ok: true, token, user: { id: user.id, name: user.name, email: user.email, docType: user.doc_type, hasPaid: user.has_paid } });
-  } catch (err) { 
+  } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Error interno' }); 
+    res.status(500).json({ error: 'Error interno' });
   }
 }); // <--- AQUÍ TERMINA /api/login
+
+// ================= RUTAS DE MÉTRICAS (ADMIN) =================
+
+// Verificar si el usuario actual es admin (para el frontend)
+app.get('/api/admin/check', auth, (req, res) => {
+  // 👇 REEMPLAZA ESTO CON TU ID REAL DE SUPABASE
+  const ADMIN_USER_ID = 'TU-UUID-DE-ADMIN-AQUI'; 
+  
+  if (req.user.id === ADMIN_USER_ID) {
+    return res.json({ isAdmin: true });
+  }
+  res.json({ isAdmin: false });
+});
+
+// Incrementar contador de visitas (público, pero solo incrementa)
+app.post('/api/metrics/visit', async (req, res) => {
+  try {
+    // Usamos una función RPC para incrementar de forma atómica
+    const { data, error } = await supabase.rpc('increment_visits');
+    if (error) throw error;
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al registrar visita' });
+  }
+});
+
+// Obtener métricas (SOLO ADMIN)
+app.get('/api/admin/metrics', auth, async (req, res) => {
+  try {
+    const ADMIN_USER_ID = 'TU-UUID-DE-ADMIN-AQUI'; // 👈 MISMO ID
+    if (req.user.id !== ADMIN_USER_ID) {
+      return res.status(403).json({ error: 'Acesso negado' });
+    }
+
+    // 1. Contar usuarios
+    const { count: userCount, error: userError } = await supabase
+      .from('users')
+      .select('*', { count: 'exact', head: true });
+    if (userError) throw userError;
+
+    // 2. Contar visitas
+    const { data: visitData, error: visitError } = await supabase
+      .from('page_metrics')
+      .select('visit_count')
+      .eq('id', 1)
+      .single();
+    if (visitError) throw visitError;
+
+    res.json({
+      visits: visitData.visit_count,
+      users: userCount
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar métricas' });
+  }
+});
 
 // Obtener datos del perfil
 app.get('/api/user/profile', auth, async (req, res) => {
@@ -131,7 +187,7 @@ app.get('/api/user/profile', auth, async (req, res) => {
       .select('name, email, doc_type, doc, avatar_url')
       .eq('id', req.user.id)
       .single();
-      
+
     if (error) throw error;
     res.json(user);
   } catch (err) {
@@ -185,8 +241,8 @@ async function auth(req, res, next) {
     if (!user) return res.status(401).json({ error: 'Sesión inválida' });
     req.user = user;
     next();
-  } catch { 
-    return res.status(401).json({ error: 'Token inválido' }); 
+  } catch {
+    return res.status(401).json({ error: 'Token inválido' });
   }
 }
 
@@ -195,7 +251,7 @@ async function auth(req, res, next) {
 app.get('/api/ads', async (req, res) => {
   const { data, error } = await supabase.from('ads').select('*').order('created_at', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
-  
+
   const mapped = data.map(a => ({
     id: a.id, cat: a.cat, title: a.title, desc: a.description, price: a.price,
     imageUrl: a.image_url, authorEmail: a.author_email, authorName: a.author_name, date: a.created_at
@@ -215,12 +271,13 @@ app.get('/api/ads/:id', auth, async (req, res) => {
 app.delete('/api/ads/:id', auth, async (req, res) => {
   const { data: ad } = await supabase.from('ads').select('author_email').eq('id', req.params.id).single();
   if (!ad || ad.author_email !== req.user.email) return res.status(403).json({ error: 'No autorizado' });
-  
+
   await supabase.from('ads').delete().eq('id', req.params.id);
   res.json({ ok: true });
 });
 
 // ================= RUTAS DE SUGERENCIAS =================
+
 app.post('/api/suggestions', async (req, res) => {
   try {
     const { type, text, userEmail } = req.body;
@@ -230,7 +287,7 @@ app.post('/api/suggestions', async (req, res) => {
     // Enviar el correo usando Resend
     await resend.emails.send({
       from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>',
-      to: 'aular.ads@gmail.com', 
+      to: 'aular.ads@gmail.com',
       subject: `💡 Nueva sugerencia (${type}) en Kurdu`,
       html: `
         <h2>Nueva sugerencia recibida</h2>
@@ -299,8 +356,8 @@ app.post('/api/payment/create', auth, async (req, res) => {
     const qrCodeBase64 = result.point_of_interaction.transaction_data.qr_code_base64;
     const paymentId = result.id;
 
-    res.json({ 
-      ok: true, 
+    res.json({
+      ok: true,
       paymentId,
       qrCode,
       qrCodeBase64
@@ -320,13 +377,13 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
 
       if (paymentData.status === 'approved' && paymentData.external_reference) {
         const pendingId = paymentData.external_reference;
-        
+
         // Buscamos el anuncio en Supabase (ya no en memoria)
         const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
-        
+
         if (pending) {
           const { data: user } = await supabase.from('users').select('*').eq('email', pending.user_email).single();
-          
+
           if (user) {
             // Publicamos el anuncio
             const { data: newAd } = await supabase.from('ads').insert([{
@@ -356,9 +413,9 @@ app.post('/api/webhook/mercadopago', async (req, res) => {
       }
     }
     res.status(200).end();
-  } catch (err) { 
+  } catch (err) {
     console.error('Webhook Error:', err);
-    res.status(200).end(); 
+    res.status(200).end();
   }
 });
 
@@ -371,17 +428,17 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
 
     if (paymentData.status === 'approved') {
       const pendingId = paymentData.external_reference;
-      
+
       // Si ya está en ads, no hacemos nada
       const { data: alreadyExists } = await supabase.from('ads').select('id').eq('id', pendingId).single();
       if (alreadyExists) return res.json({ ok: true, message: 'Anuncio ya publicado' });
 
       // Buscamos en pending_ads
       const { data: pending } = await supabase.from('pending_ads').select('*').eq('id', pendingId).single();
-      
+
       if (pending) {
         const { data: user } = await supabase.from('users').select('*').eq('email', pending.user_email).single();
-        
+
         if (user) {
           await supabase.from('ads').insert([{
             cat: pending.ad_data.cat || 'varios',
@@ -392,7 +449,7 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
             author_email: user.email,
             author_name: user.name
           }]);
-          
+
           await supabase.from('pending_ads').delete().eq('id', pendingId);
           return res.json({ ok: true, message: 'Anuncio publicado con éxito' });
         }
@@ -406,6 +463,7 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
     res.status(500).json({ error: 'Error al verificar pago' });
   }
 });
+
 // ================= RUTAS DE CHAT =================
 
 app.get('/api/ads/:id/messages', auth, async (req, res) => {
@@ -415,48 +473,86 @@ app.get('/api/ads/:id/messages', auth, async (req, res) => {
     .eq('ad_id', req.params.id)
     .eq('is_hidden', false) // Ocultar los borrados
     .order('created_at', { ascending: true });
-    
+
   if (error) return res.status(500).json({ error: error.message });
-  
+
   // IMPORTANTE: Devolver el ID
-  const mapped = (data || []).map(m => ({ 
-    id: m.id, 
-    from: m.sender_email, 
-    text: m.text, 
-    date: m.created_at 
+  const mapped = (data || []).map(m => ({
+    id: m.id,
+    from: m.sender_email,
+    text: m.text,
+    date: m.created_at
   }));
   res.json(mapped);
 });
 
 app.post('/api/ads/:id/messages', auth, async (req, res) => {
-  const { text } = req.body;
-  if (!text?.trim()) return res.status(400).json({ error: 'Vacío' });
+  try {
+    const { text } = req.body;
 
-  await supabase.from('messages').insert([{ ad_id: req.params.id, sender_email: req.user.email, text: text.trim() }]);
+    if (!text?.trim()) {
+      return res.status(400).json({ error: 'Vacío' });
+    }
 
-  // Ocultar un mensaje (solo el autor del anuncio o el creador del mensaje)
+    const { error: messageError } = await supabase
+      .from('messages')
+      .insert([{
+        ad_id: req.params.id,
+        sender_email: req.user.email,
+        text: text.trim()
+      }]);
+
+    if (messageError) throw messageError;
+
+    // Respuesta automática de prueba (se conserva)
+    setTimeout(async () => {
+      try {
+        await supabase.from('messages').insert([{
+          ad_id: req.params.id,
+          sender_email: 'sistema@Kurdu.com',
+          text: '(mensaje automático) El anunciante responderá pronto.'
+        }]);
+      } catch (error) {
+        console.error('Error en respuesta automática:', error);
+      }
+    }, 1000);
+
+    res.json({ ok: true });
+
+  } catch (err) {
+    console.error('Error enviando mensaje:', err);
+    res.status(500).json({
+      error: 'No se pudo enviar el mensaje.'
+    });
+  }
+});
+
+// OCULTAR UN MENSAJE
 app.put('/api/messages/:id/hide', auth, async (req, res) => {
   try {
     const messageId = req.params.id;
     const userEmail = req.user.email;
 
-    // 1. Buscar el mensaje y el anuncio asociado
     const { data: message, error: msgError } = await supabase
       .from('messages')
       .select('*, ads(author_email)')
       .eq('id', messageId)
       .single();
 
-    if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
+    if (msgError || !message) {
+      return res.status(404).json({
+        error: 'Mensagem não encontrada'
+      });
+    }
 
-    // 2. Verificar permiso: SOLO el dueño del anuncio puede ocultar mensajes
     const isAdOwner = message.ads.author_email === userEmail;
 
     if (!isAdOwner) {
-      return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
+      return res.status(403).json({
+        error: 'Apenas o anunciante pode ocultar mensagens.'
+      });
     }
 
-    // 3. Aplicar borrado lógico
     const { error: updateError } = await supabase
       .from('messages')
       .update({ is_hidden: true })
@@ -464,22 +560,17 @@ app.put('/api/messages/:id/hide', auth, async (req, res) => {
 
     if (updateError) throw updateError;
 
-    res.json({ ok: true, message: 'Mensagem ocultada com sucesso' });
+    res.json({
+      ok: true,
+      message: 'Mensagem ocultada com sucesso'
+    });
+
   } catch (err) {
     console.error('Error hiding message:', err);
-    res.status(500).json({ error: 'Erro interno ao ocultar mensagem' });
+    res.status(500).json({
+      error: 'Erro interno ao ocultar mensagem'
+    });
   }
-});
-  
-  // Respuesta automática de prueba
-  setTimeout(async () => {
-    await supabase.from('messages').insert([{ 
-      ad_id: req.params.id, sender_email: 'sistema@Kurdu.com', 
-      text: '(mensaje automático) El anunciante responderá pronto.' 
-    }]);
-  }, 1000);
-
-  res.json({ ok: true });
 });
 
 // ================= SERVIDOR =================

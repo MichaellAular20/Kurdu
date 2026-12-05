@@ -304,6 +304,10 @@
   font-weight: 700;
 }
 
+.admin-only {
+  display: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -340,6 +344,18 @@
     </button>
   </div>
 </header>
+
+<!-- MÉTRICAS EXCLUSIVAS PARA ADMIN -->
+<div id="adminMetrics" class="admin-only" style="max-width: 900px; margin: 20px auto 0; padding: 0 20px; display: flex; gap: 15px;">
+  <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center;">
+    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Visitas à Página</div>
+    <div id="metricVisits" style="font-size: 32px; font-weight: 800; color: var(--primary);">0</div>
+  </div>
+  <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center;">
+    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Contas Criadas</div>
+    <div id="metricUsers" style="font-size: 32px; font-weight: 800; color: var(--success);">0</div>
+  </div>
+</div>
 
 <nav class="tabs" id="tabsNav">
   <button class="active" data-cat="all"><i data-lucide="house"></i> Feed</button>
@@ -540,6 +556,13 @@
     </div>
 
     <button class="btn btn-primary" style="width:100%" onclick="saveProfile()">Salvar Alterações</button>
+    <button
+  class="btn btn-primary"
+  id="enablePushButton"
+  style="width:100%; margin-top:10px; background:#198754;"
+  onclick="activarNotificacionesPush()">
+  <i data-lucide="bell"></i> Ativar Notificações
+</button>
   </div>
 </div>
 
@@ -632,6 +655,88 @@ function toast(msg, isError){
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function authHeaders(){ return state.token ? { 'Authorization': 'Bearer ' + state.token } : {}; }
 
+function convertirClaveVapid(clave) {
+  const padding = '='.repeat((4 - clave.length % 4) % 4);
+  const base64 = (clave + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const raw = atob(base64);
+  const resultado = new Uint8Array(raw.length);
+
+  for (let i = 0; i < raw.length; i++) {
+    resultado[i] = raw.charCodeAt(i);
+  }
+
+  return resultado;
+}
+
+async function activarNotificacionesPush() {
+  try {
+    if (!state.token) {
+      alert('Inicia sesión para activar las notificaciones.');
+      return;
+    }
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      alert('Este navegador no admite notificaciones push.');
+      return;
+    }
+
+    const permiso = await Notification.requestPermission();
+
+    if (permiso !== 'granted') {
+      alert('No se concedió permiso para las notificaciones.');
+      return;
+    }
+
+    const registro = await navigator.serviceWorker.register('/sw.js');
+
+    const respuestaClave = await fetch('/api/push/public-key');
+    if (!respuestaClave.ok) {
+      throw new Error('No se pudo obtener la clave pública.');
+    }
+
+    const datosClave = await respuestaClave.json();
+
+    if (!datosClave.publicKey) {
+      throw new Error('Falta configurar la clave pública VAPID.');
+    }
+
+    let suscripcion = await registro.pushManager.getSubscription();
+
+    if (!suscripcion) {
+      suscripcion = await registro.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: convertirClaveVapid(datosClave.publicKey)
+      });
+    }
+
+    const respuesta = await fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders()
+      },
+      body: JSON.stringify({
+        subscription: suscripcion
+      })
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(resultado.error || 'No se pudo registrar el dispositivo.');
+    }
+
+    alert('¡Notificaciones activadas correctamente!');
+
+  } catch (error) {
+    console.error('Error activando notificaciones:', error);
+    alert('No se pudieron activar las notificaciones: ' + error.message);
+  }
+}
+
 function toggleDocLabel(){
   const t=document.getElementById('regDocType').value;
   document.getElementById('docLabel').textContent = t==='cpf'?'CPF':'CNPJ';
@@ -705,6 +810,7 @@ function refreshAuth(){
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
   }
   lucide.createIcons();
+  checkAdminAndLoadMetrics();
 }
 
 async function loadAds(){
@@ -1181,7 +1287,45 @@ async function saveProfile() {
     toast('Erro de conexão', true);
   }
 }
+async function checkAdminAndLoadMetrics() {
+  if (!state.user || !state.token) return;
 
+  try {
+    // 1. Preguntar al backend si este usuario es admin
+    const checkRes = await fetch(API + '/api/admin/check', { 
+      headers: authHeaders() 
+    });
+    const checkData = await checkRes.json();
+
+    if (!checkData.isAdmin) return; // No es admin: no hace nada, no muestra nada
+
+    // 2. Es admin: mostrar el bloque y cargar métricas
+    const metricsBlock = document.getElementById('adminMetrics');
+    metricsBlock.classList.remove('admin-only'); // Quitar el hidden
+
+    const metricsRes = await fetch(API + '/api/admin/metrics', { 
+      headers: authHeaders() 
+    });
+    
+    if (metricsRes.ok) {
+      const metrics = await metricsRes.json();
+      document.getElementById('metricVisits').textContent = metrics.visits.toLocaleString('pt-BR');
+      document.getElementById('metricUsers').textContent = metrics.users.toLocaleString('pt-BR');
+    }
+  } catch (e) {
+    console.warn('No se pudieron cargar las métricas:', e);
+  }
+}
+
+// Registrar una visita al cargar la página (público)
+async function registerVisit() {
+  try {
+    await fetch(API + '/api/metrics/visit', { method: 'POST' });
+  } catch (e) { /* silencioso */ }
+}
+
+// Llamar a estas funciones al final del script
+registerVisit();
 lucide.createIcons();
 </script>
 </body>
