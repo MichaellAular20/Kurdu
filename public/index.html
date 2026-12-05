@@ -51,7 +51,6 @@
     padding-bottom: 70px; 
   }
 
-  /* HEADER */
   header {
     background:var(--card); border-bottom:1px solid var(--border);
     position:sticky; top:0; z-index:100; padding:12px 20px;
@@ -82,30 +81,16 @@
   #authArea { display: flex; gap: 8px; align-items: center; }
 
   .theme-toggle {
-    background: transparent;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 50%;
-    transition: 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: transparent; border: none; font-size: 20px; cursor: pointer;
+    padding: 8px; border-radius: 50%; transition: 0.3s;
+    display: flex; align-items: center; justify-content: center;
   }
   .theme-toggle:hover { background: var(--border); }
 
-  /* TABS */
   nav.tabs {
-    background:var(--card);
-    border-bottom:1px solid var(--border);
-    display:flex;
-    gap:4px;
-    padding:0 20px;
-    overflow-x:auto;
-    position:sticky;
-    top:65px;
-    z-index:99;
+    background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; gap:4px; padding:0 20px; overflow-x:auto;
+    position:sticky; top:65px; z-index:99;
   }
   nav.tabs button {
     background:none; border:none; padding:14px 18px; cursor:pointer;
@@ -115,16 +100,11 @@
   }
   nav.tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
 
-  /* LAYOUT Y TARJETAS */
   main { max-width:900px; margin:0 auto; padding:20px; }
   
   .card {
-    background:var(--card);
-    border-radius:12px;
-    padding:12px;
-    margin-bottom:10px;
-    box-shadow:0 2px 5px rgba(0,0,0,0.05);
-    cursor:pointer;
+    background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.05); cursor:pointer;
     transition:transform 0.2s ease, box-shadow 0.2s ease;
     border:1px solid rgba(229, 231, 235, 0.5);
   }
@@ -146,7 +126,6 @@
   .card-meta { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; align-items: center;}
   .price { font-size:16px; font-weight:700; color:var(--success); }
 
-  /* MODAL */
   .modal-overlay {
     position:fixed; inset:0; background:rgba(0,0,0,.55);
     display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
@@ -170,7 +149,6 @@
   .form-group input:focus, .form-group textarea:focus { border-color:var(--primary); }
   .error-msg { color:var(--danger); font-size:12px; margin-top:4px; display:none; }
 
-  /* CHAT */
   .chat-box { border:1px solid var(--border); border-radius:10px; height:240px; overflow-y:auto; padding:12px; background:var(--bg); margin-bottom:12px; }
   .chat-msg { margin-bottom:10px; max-width:80%; }
   .chat-msg.me { margin-left:auto; text-align:right; }
@@ -178,7 +156,6 @@
   .chat-msg.me .bubble { background:var(--primary); color:#fff; }
   .chat-input { display:flex; gap:8px; }
 
-  /* TOAST */
   .toast {
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
     background:var(--text); color:#fff; padding:12px 22px; border-radius:10px;
@@ -186,14 +163,11 @@
   }
   .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
 
-  /* FAB */
   .fab {
     position:fixed; bottom:20px; right:20px; width:58px; height:58px;
     border-radius:50%; background:var(--accent); color:#fff; border:none;
-    font-size:28px; cursor:pointer; 
-    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
-    z-index:200; display: flex; justify-content: center; align-items: center;
-    transition: 0.3s;
+    font-size:28px; cursor:pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+    z-index:200; display: flex; justify-content: center; align-items: center; transition: 0.3s;
   }
   .fab:hover { transform: scale(1.05); }
 
@@ -202,8 +176,7 @@
     border-radius: 50%; background: #ffffff; color: #111827;
     border: 1px solid var(--border); font-size: 20px; cursor: pointer;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); z-index: 200;
-    display: flex; justify-content: center; align-items: center;
-    transition: all 0.2s ease;
+    display: flex; justify-content: center; align-items: center; transition: all 0.2s ease;
   }
   .fab-small:hover { transform: scale(1.1); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15); }
   body.dark-mode .fab-small { background: var(--card); color: var(--text); }
@@ -219,95 +192,24 @@
     background-color: #000; border-radius: 8px; margin: 8px 0; display: block;
   }
 
-  .glow-pink {
-    position: absolute; top: -50px; left: -50px; width: 200px; height: 200px;
-    background: #fb24c5; border-radius: 50%; filter: blur(60px); opacity: 0.4;
-    animation: pulsePink 5s infinite alternate;
-  }
-  .glow-blue {
-    position: absolute; top: 20px; left: 60px; width: 150px; height: 150px;
-    background: #2563eb; border-radius: 50%; filter: blur(60px); opacity: 0.4;
-    animation: pulseBlue 6s infinite alternate;
-  }
+  .glow-pink { position: absolute; top: -50px; left: -50px; width: 200px; height: 200px; background: #fb24c5; border-radius: 50%; filter: blur(60px); opacity: 0.4; animation: pulsePink 5s infinite alternate; }
+  .glow-blue { position: absolute; top: 20px; left: 60px; width: 150px; height: 150px; background: #2563eb; border-radius: 50%; filter: blur(60px); opacity: 0.4; animation: pulseBlue 6s infinite alternate; }
   @keyframes pulsePink { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 0.5; } }
   @keyframes pulseBlue { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 0.5; } }
 
-  @media (max-width: 600px) {
-    nav.tabs { top: 120px; }
-  }
+  @media (max-width: 600px) { nav.tabs { top: 120px; } }
 
-  /* ESTILO ESTRICTO PARA OCULTAR LA TARJETA DE COMPARTIR */
   #shareCard {
-    position: absolute !important;
-    left: -9999px !important;
-    top: -9999px !important;
-    width: 1080px;
-    height: 1920px;
-    background-color: #111827;
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 80px;
-    box-sizing: border-box;
-    overflow: hidden;
+    position: absolute !important; left: -9999px !important; top: -9999px !important;
+    width: 1080px; height: 1920px; background-color: #111827; color: white;
+    font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 80px; box-sizing: border-box; overflow: hidden;
   }
 
-/* CONTADOR GLOBAL DE VISITAS */
-.site-visits {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  max-width: 900px;
-  margin: 12px auto 0;
-  padding: 0 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.site-visits i {
-  width: 17px;
-  height: 17px;
-  color: var(--primary);
-}
-
-.site-visits strong {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* INDICADOR DE CUENTAS REGISTRADAS */
-.registered-users {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  max-width: 900px;
-  margin: 8px auto 0;
-  padding: 0 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.registered-users i {
-  width: 19px;
-  height: 19px;
-  color: var(--primary);
-}
-
-.registered-users strong {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.admin-only {
-  display: none !important;
-}
-
+  /* ESTILO PARA EL PANEL DE ADMIN */
+  .admin-only {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -324,9 +226,7 @@
 
   <div class="search-bar" style="position:relative; z-index:1; flex:1; margin:0 20px;">
     <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
-    <button onclick="doSearch()" aria-label="Buscar">
-      <i data-lucide="search"></i>
-    </button>
+    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
   </div>
 
   <div style="position:relative; z-index:1; display:flex; align-items:center; gap:12px;">
@@ -334,28 +234,10 @@
       <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
     </div>
-
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer;">
-      <i data-lucide="moon"></i>
-    </button>
-
-    <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;">
-      <i data-lucide="share-2"></i>
-    </button>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer;"><i data-lucide="moon"></i></button>
+    <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;"><i data-lucide="share-2"></i></button>
   </div>
 </header>
-
-<!-- MÉTRICAS EXCLUSIVAS PARA ADMIN -->
-<div id="adminMetrics" class="admin-only" style="max-width: 900px; margin: 20px auto 0; padding: 0 20px; display: flex; gap: 15px;">
-  <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center;">
-    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Visitas à Página</div>
-    <div id="metricVisits" style="font-size: 32px; font-weight: 800; color: var(--primary);">0</div>
-  </div>
-  <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center;">
-    <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Contas Criadas</div>
-    <div id="metricUsers" style="font-size: 32px; font-weight: 800; color: var(--success);">0</div>
-  </div>
-</div>
 
 <nav class="tabs" id="tabsNav">
   <button class="active" data-cat="all"><i data-lucide="house"></i> Feed</button>
@@ -367,31 +249,28 @@
   <button data-cat="doacao"><i data-lucide="heart"></i> Doações</button>
 </nav>
 
-<!-- CONTADOR GLOBAL DE VISITAS -->
-<div class="site-visits">
-  <i data-lucide="eye"></i>
-  <strong id="siteVisitsCount">...</strong>
-  <span>visitas a Kurdu</span>
-</div>
-
-<!-- TOTAL DE CUENTAS REGISTRADAS -->
-<div class="registered-users">
-  <i data-lucide="users"></i>
-  <strong id="registeredUsersCount">...</strong>
-  <span>contas registradas</span>
-</div>
-
 <main>
   <div style="text-align: center; margin-bottom: 30px; padding: 40px 20px; background: linear-gradient(135deg, var(--card) 0%, var(--bg) 100%); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);">
     <h1 style="font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 10px;">Descubra o que está acontecendo</h1>
     <p style="color: var(--muted); font-size: 15px; max-width: 500px; margin: 0 auto;">Fique por dentro das vagas, serviços e novidades da sua comunidade no Kurdu.</p>
   </div>
+
+  <!-- PANEL DE MÉTRICAS EXCLUSIVO PARA ADMIN (MOVIDO PARA AQUÍ) -->
+  <div id="adminMetrics" class="admin-only" style="display: flex; gap: 15px; margin-bottom: 25px;">
+    <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Visitas à Página</div>
+      <div id="metricVisits" style="font-size: 32px; font-weight: 800; color: var(--primary);">0</div>
+    </div>
+    <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Contas Criadas</div>
+      <div id="metricUsers" style="font-size: 32px; font-weight: 800; color: var(--success);">0</div>
+    </div>
+  </div>
+
   <div id="feedContainer"></div>
 </main>
 
-<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia" aria-label="Enviar sugerencia">
-  <i data-lucide="lightbulb"></i>
-</button>
+<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia" aria-label="Enviar sugerencia"><i data-lucide="lightbulb"></i></button>
 <button class="fab" onclick="tryPublish()" title="Publicar anuncio">+</button>
 
 <!-- MODAL: LOGIN -->
@@ -412,19 +291,8 @@
     <button class="close" onclick="closeModal('suggestionModal')">×</button>
     <h2>💡 Enviar Sugestão</h2>
     <p style="color:var(--muted); font-size:14px; margin-bottom:16px;">Sua opinião é muito importante para continuarmos melhorando o Kurdu. O que você gostaria de ver ou o que podemos melhorar?</p>
-    <div class="form-group">
-      <label>Qual é o assunto da sua sugestão?</label>
-      <select id="suggType">
-        <option value="mejora">Melhoria da página</option>
-        <option value="nueva_funcion">Nova função</option>
-        <option value="error">Relatar um erro</option>
-        <option value="otro">Outro</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Escreva sua mensagem</label>
-      <textarea id="suggText" rows="4" placeholder="Descreva sua ideia ou problema..." maxlength="500"></textarea>
-    </div>
+    <div class="form-group"><label>Qual é o assunto da sua sugestão?</label><select id="suggType"><option value="mejora">Melhoria da página</option><option value="nueva_funcion">Nova função</option><option value="error">Relatar um erro</option><option value="otro">Outro</option></select></div>
+    <div class="form-group"><label>Escreva sua mensagem</label><textarea id="suggText" rows="4" placeholder="Descreva sua ideia ou problema..." maxlength="500"></textarea></div>
     <button class="btn btn-primary" style="width:100%" onclick="sendSuggestion()">Enviar sugestão</button>
   </div>
 </div>
@@ -436,18 +304,8 @@
     <h2>Cadastro</h2>
     <div class="form-group"><label>Nome completo</label><input type="text" id="regName"></div>
     <div class="form-group"><label>E-mail</label><input type="email" id="regEmail"></div>
-    <div class="form-group">
-      <label>Tipo de documento</label>
-      <select id="regDocType" onchange="toggleDocLabel()">
-        <option value="cpf">CPF (Pessoa Física)</option>
-        <option value="cnpj">CNPJ (Pessoa Jurídica)</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label id="docLabel">CPF</label>
-      <input type="text" id="regDoc" placeholder="000.000.000-00" maxlength="18">
-      <div class="error-msg" id="docError">Documento inválido</div>
-    </div>
+    <div class="form-group"><label>Tipo de documento</label><select id="regDocType" onchange="toggleDocLabel()"><option value="cpf">CPF (Pessoa Física)</option><option value="cnpj">CNPJ (Pessoa Jurídica)</option></select></div>
+    <div class="form-group"><label id="docLabel">CPF</label><input type="text" id="regDoc" placeholder="000.000.000-00" maxlength="18"><div class="error-msg" id="docError">Documento inválido</div></div>
     <div class="form-group"><label>Senha</label><input type="password" id="regPass"></div>
     <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Criar conta</button>
   </div>
@@ -458,26 +316,11 @@
   <div class="modal">
     <button class="close" onclick="closeModal('publishModal')">×</button>
     <h2>Publicar anúncio</h2>
-    <div class="form-group">
-      <label>Categoria</label>
-      <select id="pubCat">
-        <option value="emprego">Emprego</option>
-        <option value="servico">Serviço</option>
-        <option value="busco">Compra/Venda</option>
-        <option value="aluguel">Aluguel</option>
-        <option value="varios">Especiais (casamento, falecimento, etc)</option>
-        <option value="doacao">Doação</option>
-      </select>
-    </div>
+    <div class="form-group"><label>Categoria</label><select id="pubCat"><option value="emprego">Emprego</option><option value="servico">Serviço</option><option value="busco">Compra/Venda</option><option value="aluguel">Aluguel</option><option value="varios">Especiais (casamento, falecimento, etc)</option><option value="doacao">Doação</option></select></div>
     <div class="form-group"><label>Título</label><input type="text" id="pubTitle" maxlength="80"></div>
     <div class="form-group"><label>Descrição</label><textarea id="pubDesc" rows="4" maxlength="500"></textarea></div>
     <div class="form-group"><label>Preço / Valor (opcional)</label><input type="text" id="pubPrice" placeholder="Ex: R$ 20.000 ou Grátis"></div>
-    <div class="form-group">
-      <label>Imagem (opcional)</label>
-      <input type="file" id="pubImage" accept="image/*" onchange="handleImagePreview(event)">
-      <div id="imagePreview"></div>
-      <div class="error-msg" id="imageError"></div>
-    </div>
+    <div class="form-group"><label>Imagem (opcional)</label><input type="file" id="pubImage" accept="image/*" onchange="handleImagePreview(event)"><div id="imagePreview"></div><div class="error-msg" id="imageError"></div></div>
     <div class="pay-box" id="payBox">💳 <strong>Taxa de publicação Kurdu:</strong> R$ 5,10<br><small>Você será redirecionado ao Mercado Pago para concluir o pagamento.</small></div>
     <button class="btn btn-accent" style="width:100%" onclick="confirmPublish()">Pagar R$ 5,10 e publicar</button>
   </div>
@@ -508,7 +351,7 @@
 </div>
 
 <!-- TARJETA OCULTA PARA COMPARTIR -->
-<div id="shareCard">
+<div id="shareCard" hidden>
   <div style="display: flex; justify-content: space-between; align-items: center;">
     <img src="kurdu B.png" style="height: 120px; width: auto;" alt="Kurdu">
     <div style="background: #2563eb; padding: 15px 30px; border-radius: 50px; font-weight: bold; font-size: 24px;">Kurdu Classificados</div>
@@ -519,7 +362,7 @@
     <div id="card-image-container" style="width: 100%; border-radius: 30px; overflow: hidden; margin-bottom: 40px; display: flex; justify-content: center; align-items: center; background: #111827;">
       <img id="card-image" src="" style="width: 100%; height: auto; max-height: 800px; object-fit: cover;">
     </div>
-    <p id="card-desc" style="font-size: 40px; color: #9ca3af; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">Descrição</p>
+    <p id="card-desc" style="font-size: 40px; color: #9ca3af; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;-webkit-box-orient: vertical; overflow: hidden;">Descrição</p>
   </div>
   <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #374151; padding-top: 40px;">
     <div>
@@ -534,115 +377,19 @@
   </div>
 </div>
 
-<!-- MODAL: MI PERFIL -->
-<div class="modal-overlay" id="profileModal">
-  <div class="modal">
-    <button class="close" onclick="closeModal('profileModal')">×</button>
-    <h2>Meu Perfil</h2>
-    
-    <div style="text-align: center; margin-bottom: 20px;">
-      <img id="profileAvatarPreview" src="" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); background: #eee; display: none; margin: 0 auto;">
-      <div id="profileAvatarPlaceholder" style="width: 100px; height: 100px; border-radius: 50%; background: var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto;">👤</div>
-    </div>
-
-    <div class="form-group">
-      <label>Nome completo</label>
-      <input type="text" id="profileNameInput">
-    </div>
-
-    <div class="form-group">
-      <label>Foto de perfil (opcional)</label>
-      <input type="file" id="profileImageFile" accept="image/*" onchange="previewProfileImage(event)">
-    </div>
-
-    <button class="btn btn-primary" style="width:100%" onclick="saveProfile()">Salvar Alterações</button>
-    <button
-  class="btn btn-primary"
-  id="enablePushButton"
-  style="width:100%; margin-top:10px; background:#198754;"
-  onclick="activarNotificacionesPush()">
-  <i data-lucide="bell"></i> Ativar Notificações
-</button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
 const API = '';
-
-// CONSULTAR TOTAL DE CUENTAS REGISTRADAS
-async function loadRegisteredUsersCount() {
-  const counter = document.getElementById('registeredUsersCount');
-
-  if (!counter) return;
-
-  try {
-    const response = await fetch(API + '/api/users/count', {
-      method: 'GET',
-      cache: 'no-store'
-    });
-
-    if (!response.ok) {
-      throw new Error('No se pudo consultar el total de cuentas');
-    }
-
-    const data = await response.json();
-
-    counter.textContent = Number(data.total).toLocaleString('pt-BR');
-
-  } catch (error) {
-    console.error('Error consultando cuentas registradas:', error);
-    counter.textContent = '—';
-  }
-}
-
-// CONSULTA INICIAL Y ACTUALIZACIÓN AUTOMÁTICA
-loadRegisteredUsersCount();
-setInterval(loadRegisteredUsersCount, 30000);
-
-// REGISTRAR Y MOSTRAR VISITAS GLOBALES
-async function registerSiteVisit() {
-  const counter = document.getElementById('siteVisitsCount');
-
-  if (!counter) return;
-
-  try {
-    const response = await fetch(API + '/api/visits', {
-      method: 'POST',
-      cache: 'no-store'
-    });
-
-    if (!response.ok) {
-      throw new Error('No se pudo registrar la visita');
-    }
-
-    const data = await response.json();
-
-    counter.textContent = Number(data.visits).toLocaleString('pt-BR');
-
-  } catch (error) {
-    console.error('Error en el contador de visitas:', error);
-    counter.textContent = '—';
-  }
-}
-
 const CAT_LABELS = {
-  emprego: {t:'Emprego', c:'badge-emprego'},
-  servico: {t:'Serviço', c:'badge-servico'},
-  busco: {t:'Compra/Venda', c:'badge-busco'},
-  aluguel: {t:'Aluguel', c:'badge-aluguel'},
-  varios: {t:'Especiais', c:'badge-varios'},
-  doacao: {t:'Doação', c:'badge-doacao'}
+  emprego: {t:'Emprego', c:'badge-emprego'}, servico: {t:'Serviço', c:'badge-servico'},
+  busco: {t:'Compra/Venda', c:'badge-busco'}, aluguel: {t:'Aluguel', c:'badge-aluguel'},
+  varios: {t:'Especiais', c:'badge-varios'}, doacao: {t:'Doação', c:'badge-doacao'}
 };
 let state = {
   user: JSON.parse(localStorage.getItem('aj_user') || 'null'),
   token: localStorage.getItem('aj_token') || null,
-  ads: [],
-  currentCat: 'all',
-  currentSearch: '',
-  currentAd: null,
-  pendingImageBase64: null
+  ads: [], currentCat: 'all', currentSearch: '', currentAd: null, pendingImageBase64: null
 };
 
 function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -654,88 +401,6 @@ function toast(msg, isError){
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function authHeaders(){ return state.token ? { 'Authorization': 'Bearer ' + state.token } : {}; }
-
-function convertirClaveVapid(clave) {
-  const padding = '='.repeat((4 - clave.length % 4) % 4);
-  const base64 = (clave + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-
-  const raw = atob(base64);
-  const resultado = new Uint8Array(raw.length);
-
-  for (let i = 0; i < raw.length; i++) {
-    resultado[i] = raw.charCodeAt(i);
-  }
-
-  return resultado;
-}
-
-async function activarNotificacionesPush() {
-  try {
-    if (!state.token) {
-      alert('Inicia sesión para activar las notificaciones.');
-      return;
-    }
-
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      alert('Este navegador no admite notificaciones push.');
-      return;
-    }
-
-    const permiso = await Notification.requestPermission();
-
-    if (permiso !== 'granted') {
-      alert('No se concedió permiso para las notificaciones.');
-      return;
-    }
-
-    const registro = await navigator.serviceWorker.register('/sw.js');
-
-    const respuestaClave = await fetch('/api/push/public-key');
-    if (!respuestaClave.ok) {
-      throw new Error('No se pudo obtener la clave pública.');
-    }
-
-    const datosClave = await respuestaClave.json();
-
-    if (!datosClave.publicKey) {
-      throw new Error('Falta configurar la clave pública VAPID.');
-    }
-
-    let suscripcion = await registro.pushManager.getSubscription();
-
-    if (!suscripcion) {
-      suscripcion = await registro.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: convertirClaveVapid(datosClave.publicKey)
-      });
-    }
-
-    const respuesta = await fetch('/api/push/subscribe', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders()
-      },
-      body: JSON.stringify({
-        subscription: suscripcion
-      })
-    });
-
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(resultado.error || 'No se pudo registrar el dispositivo.');
-    }
-
-    alert('¡Notificaciones activadas correctamente!');
-
-  } catch (error) {
-    console.error('Error activando notificaciones:', error);
-    alert('No se pudieron activar las notificaciones: ' + error.message);
-  }
-}
 
 function toggleDocLabel(){
   const t=document.getElementById('regDocType').value;
@@ -750,19 +415,12 @@ async function doRegister(){
   const doc=document.getElementById('regDoc').value.trim();
   const pass=document.getElementById('regPass').value;
   const errEl=document.getElementById('docError'); errEl.style.display='none';
-
   if(!name||!email||!doc||!pass){ toast('Preencha todos os campos', true); return; }
-
   try {
-    const res = await fetch(API + '/api/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, docType, doc, password: pass })
-    });
+    const res = await fetch(API + '/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, docType, doc, password: pass }) });
     const data = await res.json();
     if (!res.ok) { toast(data.error || 'Error al registrar', true); return; }
-
-    closeModal('registerModal');
-    toast('✅ Cuenta creada. Inicia sesión.');
+    closeModal('registerModal'); toast('✅ Cuenta creada. Inicia sesión.');
   } catch(e) { toast('Error de conexión', true); }
 }
 
@@ -770,18 +428,12 @@ async function doLogin(){
   const email=document.getElementById('loginEmail').value.trim();
   const pass=document.getElementById('loginPass').value;
   if(!email||!pass){ toast('Completa todos los campos', true); return; }
-
   try {
-    const res = await fetch(API + '/api/login', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: pass })
-    });
+    const res = await fetch(API + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pass }) });
     const data = await res.json();
     if (!res.ok) { toast(data.error || 'Credenciales inválidas', true); return; }
-
     state.user = data.user; state.token = data.token;
-    localStorage.setItem('aj_user', JSON.stringify(data.user));
-    localStorage.setItem('aj_token', data.token);
+    localStorage.setItem('aj_user', JSON.stringify(data.user)); localStorage.setItem('aj_token', data.token);
     closeModal('loginModal'); refreshAuth(); toast('Bienvenido, ' + data.user.name.split(' ')[0] + '!');
   } catch(e) { toast('Error de conexión', true); }
 }
@@ -789,25 +441,17 @@ async function doLogin(){
 function logout(){
   state.user = null; state.token = null;
   localStorage.removeItem('aj_user'); localStorage.removeItem('aj_token');
+  // Ocultar métricas al cerrar sesión
+  document.getElementById('adminMetrics').classList.add('admin-only');
   refreshAuth(); toast('Sesión cerrada');
 }
 
 function refreshAuth(){
   const area=document.getElementById('authArea');
   if(state.user){
-    const avatarHtml = state.user.avatar_url 
-      ? `<img src="${state.user.avatar_url}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">`
-      : `<i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>`;
-
-    area.innerHTML = `
-      <div onclick="openProfile()" style="cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: var(--bg); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border);">
-        ${avatarHtml}
-        ${escapeHtml(state.user.name.split(' ')[0])}
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
+    area.innerHTML=`<span style="font-size:14px;margin-right:8px;display:inline-flex;align-items:center;gap:6px"><i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>${escapeHtml(state.user.name.split(' ')[0])}</span><button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
   } else {
-    area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
-      <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
+    area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button><button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
   }
   lucide.createIcons();
   checkAdminAndLoadMetrics();
@@ -816,8 +460,7 @@ function refreshAuth(){
 async function loadAds(){
   try {
     const res = await fetch(API + '/api/ads');
-    state.ads = await res.json();
-    renderFeed();
+    state.ads = await res.json(); renderFeed();
   } catch(e) { toast('Error al cargar anuncios', true); }
 }
 
@@ -825,43 +468,17 @@ function renderFeed(){
   const container=document.getElementById('feedContainer');
   let ads = [...state.ads];
   if(state.currentCat!=='all') ads = ads.filter(a=>a.cat===state.currentCat);
-  if(state.currentSearch){
-    const q=state.currentSearch.toLowerCase();
-    ads=ads.filter(a=>(a.title+a.desc+(a.price||'')).toLowerCase().includes(q));
-  }
-  if(!ads.length){
-    container.innerHTML=`<div class="empty"><div class="icon">🔍</div><h3>Nenhum anúncio encontrado</h3><p>Tente outra busca ou categoria.</p></div>`;
-    return;
-  }
+  if(state.currentSearch){ const q=state.currentSearch.toLowerCase(); ads=ads.filter(a=>(a.title+a.desc+(a.price||'')).toLowerCase().includes(q)); }
+  if(!ads.length){ container.innerHTML=`<div class="empty"><div class="icon">🔍</div><h3>Nenhum anúncio encontrado</h3><p>Tente outra busca ou categoria.</p></div>`; return; }
   container.innerHTML=ads.map(a=>{
     const c=CAT_LABELS[a.cat]||CAT_LABELS.varios;
-    return `<div class="card" onclick="openDetail('${a.id}')">
-      <div class="card-header">
-        <span class="badge ${c.c}">${c.t}</span>
-        <span style="font-size:12px;color:var(--muted)">${timeAgo(a.date)}</span>
-      </div>
-      ${a.imageUrl ? `<img src="${a.imageUrl}" class="ad-image" alt="">` : ''}
-      <h3>${escapeHtml(a.title)}</h3>
-      <p>${escapeHtml(a.desc)}</p>
-      <div class="card-meta">
-        ${a.price?`<span class="price">${escapeHtml(a.price)}</span>`:''}
-        <span>
-          <span style="display:inline-flex; justify-content:center; align-items:center; width:20px; height:20px; border-radius:50%; background:var(--primary); color:white; font-size:10px; margin-right:5px;">
-            ${escapeHtml(a.authorName.charAt(0).toUpperCase())}
-          </span>
-          ${escapeHtml(a.authorName)}
-        </span>
-      </div>
-    </div>`;
+    return `<div class="card" onclick="openDetail('${a.id}')"><div class="card-header"><span class="badge ${c.c}">${c.t}</span><span style="font-size:12px;color:var(--muted)">${timeAgo(a.date)}</span></div>${a.imageUrl ? `<img src="${a.imageUrl}" class="ad-image" alt="">` : ''}<h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.desc)}</p><div class="card-meta">${a.price?`<span class="price">${escapeHtml(a.price)}</span>`:''}<span><span style="display:inline-flex; justify-content:center; align-items:center; width:20px; height:20px; border-radius:50%; background:var(--primary); color:white; font-size:10px; margin-right:5px;">${escapeHtml(a.authorName.charAt(0).toUpperCase())}</span>${escapeHtml(a.authorName)}</span></div></div>`;
   }).join('');
 }
 
 function timeAgo(ts){
   const d=Math.floor((Date.now()-new Date(ts).getTime())/1000);
-  if(d<60)return 'agora';
-  if(d<3600)return Math.floor(d/60)+' min';
-  if(d<86400)return Math.floor(d/3600)+'h';
-  return Math.floor(d/86400)+'d';
+  if(d<60)return 'agora'; if(d<3600)return Math.floor(d/60)+' min'; if(d<86400)return Math.floor(d/3600)+'h'; return Math.floor(d/86400)+'d';
 }
 
 function doSearch(){ state.currentSearch=document.getElementById('searchInput').value.trim(); renderFeed(); }
@@ -869,23 +486,14 @@ document.getElementById('searchInput').addEventListener('keydown',e=>{ if(e.key=
 document.getElementById('tabsNav').addEventListener('click', e=>{
   const btn=e.target.closest('button'); if(!btn)return;
   document.querySelectorAll('#tabsNav button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  state.currentCat=btn.dataset.cat; renderFeed();
+  btn.classList.add('active'); state.currentCat=btn.dataset.cat; renderFeed();
 });
 
 function handleImagePreview(event){
-  const file = event.target.files[0];
-  if(!file) return;
-  const errEl = document.getElementById('imageError');
-  errEl.style.display = 'none'; document.getElementById('imagePreview').innerHTML = '';
-
+  const file = event.target.files[0]; if(!file) return;
+  const errEl = document.getElementById('imageError'); errEl.style.display = 'none'; document.getElementById('imagePreview').innerHTML = '';
   const reader = new FileReader();
-  reader.onload = function(e){
-    state.pendingImageBase64 = e.target.result;
-    const img = document.createElement('img');
-    img.src = e.target.result; img.className = 'img-preview';
-    document.getElementById('imagePreview').appendChild(img);
-  };
+  reader.onload = function(e){ state.pendingImageBase64 = e.target.result; const img = document.createElement('img'); img.src = e.target.result; img.className = 'img-preview'; document.getElementById('imagePreview').appendChild(img); };
   reader.readAsDataURL(file);
 }
 
@@ -895,80 +503,46 @@ function tryPublish(){
 }
 
 async function confirmPublish() {
-  const cat = document.getElementById('pubCat').value;
-  const title = document.getElementById('pubTitle').value.trim();
-  const desc = document.getElementById('pubDesc').value.trim();
-  const price = document.getElementById('pubPrice').value.trim();
+  const cat = document.getElementById('pubCat').value; const title = document.getElementById('pubTitle').value.trim();
+  const desc = document.getElementById('pubDesc').value.trim(); const price = document.getElementById('pubPrice').value.trim();
   const imageBase64 = state.pendingImageBase64;
-
   if(!title || !desc){ toast('Preencha título e descrição', true); return; }
-
   try {
     toast('Gerando código Pix...'); 
-
-    const res = await fetch(API + '/api/payment/create', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ cat, title, desc, price, imageBase64 })
-    });
+    const res = await fetch(API + '/api/payment/create', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ cat, title, desc, price, imageBase64 }) });
     const data = await res.json();
-    
-    if (!res.ok) { 
-      toast(data.error || 'Error al crear pago', true); 
-      return; 
-    }
-
+    if (!res.ok) { toast(data.error || 'Error al crear pago', true); return; }
     document.getElementById('pixQrImage').src = `data:image/jpeg;base64,${data.qrCodeBase64}`;
-    document.getElementById('pixCodeInput').value = data.qrCode;
-    window.currentPaymentId = data.paymentId; 
-
-    closeModal('publishModal');
-    openModal('pixModal');
-  } catch(e) { 
-    toast('Error de conexión', true); 
-  }
+    document.getElementById('pixCodeInput').value = data.qrCode; window.currentPaymentId = data.paymentId; 
+    closeModal('publishModal'); openModal('pixModal');
+  } catch(e) { toast('Error de conexión', true); }
 }
 
 async function openDetail(id){
   state.currentAd = id;
   if(!state.user){
-    document.getElementById('detailContent').innerHTML=`
-      <h2>Acceso restringido</h2>
-      <p style="color:var(--muted);margin:12px 0">Para ver los detalles y contactar al anunciante, necesitas iniciar sesión.</p>
-      <button class="btn btn-primary" style="width:100%" onclick="closeModal('detailModal');openModal('loginModal')">Iniciar sesión</button>`;
+    document.getElementById('detailContent').innerHTML=`<h2>Acceso restringido</h2><p style="color:var(--muted);margin:12px 0">Para ver los detalles y contactar al anunciante, necesitas iniciar sesión.</p><button class="btn btn-primary" style="width:100%" onclick="closeModal('detailModal');openModal('loginModal')">Iniciar sesión</button>`;
     openModal('detailModal'); return;
   }
-
   try {
     const res = await fetch(API + '/api/ads/' + id, { headers: authHeaders() });
-    const ad = await res.json();
-    if (!res.ok) { toast(ad.error || 'Error', true); return; }
-
-    const c=CAT_LABELS[ad.cat]||CAT_LABELS.varios;
-    const isAuthor = state.user.email === ad.authorEmail;
+    const ad = await res.json(); if (!res.ok) { toast(ad.error || 'Error', true); return; }
+    const c=CAT_LABELS[ad.cat]||CAT_LABELS.varios; const isAuthor = state.user.email === ad.authorEmail;
     document.getElementById('detailContent').innerHTML=`
-      <span class="badge ${c.c}">${c.t}</span>
-      <h2 style="margin-top:10px">${escapeHtml(ad.title)}</h2>
+      <span class="badge ${c.c}">${c.t}</span><h2 style="margin-top:10px">${escapeHtml(ad.title)}</h2>
       ${ad.price?`<p class="price" style="font-size:18px;margin:6px 0">${escapeHtml(ad.price)}</p>`:''}
       ${ad.imageUrl ? `<img src="${ad.imageUrl}" class="ad-image">` : ''}
       <p style="margin:12px 0;line-height:1.6">${escapeHtml(ad.desc)}</p>
-     <p style="font-size:13px;color:var(--muted);margin-bottom:12px">👤 ${escapeHtml(ad.authorName)} · 📧 ${escapeHtml(ad.authorEmail)}</p>
-      
-      <button onclick="generateShareCard('${ad.id}')" class="btn btn-accent" style="width: 100%; margin-bottom: 15px;">
-        📸 Compartilhar como Imagem
-      </button>
-
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">👤 ${escapeHtml(ad.authorName)} · 📧 ${escapeHtml(ad.authorEmail)}</p>
+      <button onclick="generateShareCard('${ad.id}')" class="btn btn-accent" style="width: 100%; margin-bottom: 15px;">📸 Compartilhar como Imagem</button>
       ${isAuthor ? `<button class="btn btn-danger btn-sm" onclick="deleteAd('${ad.id}')">🗑️ Eliminar anuncio</button>` : ''}
       <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
       <h3 style="font-size:15px;margin-bottom:10px">💬 Chat seguro</h3>
       <div class="chat-box" id="chatBox"></div>
-      <div class="chat-input">
-        <input type="text" id="chatInput" placeholder="Escreva uma mensagem..." style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;outline:none">
-        <button class="btn btn-primary" onclick="sendMessage('${ad.id}')">Enviar</button>
-      </div>
+      <div class="chat-input"><input type="text" id="chatInput" placeholder="Escreva uma mensagem..." style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;outline:none"><button class="btn btn-primary" onclick="sendMessage('${ad.id}')">Enviar</button></div>
       <button class="btn btn-danger btn-sm" style="margin-top:12px" onclick="reportAd()">🚩 Denunciar</button>
     `;
-    openModal('detailModal');
-    await loadMessages(ad.id, isAuthor);
+    openModal('detailModal'); await loadMessages(ad.id, isAuthor);
     document.getElementById('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMessage(ad.id); });
   } catch(e) { toast('Error de conexión', true); }
 }
@@ -976,22 +550,11 @@ async function openDetail(id){
 async function loadMessages(adId, isAdOwner){
   try {
     const res = await fetch(API + '/api/ads/' + adId + '/messages', { headers: authHeaders() });
-    const msgs = await res.json();
-    const box=document.getElementById('chatBox'); if(!box) return;
-    
-    if(!msgs.length){ 
-      box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; 
-      return; 
-    }
-
+    const msgs = await res.json(); const box=document.getElementById('chatBox'); if(!box) return;
+    if(!msgs.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; return; }
     box.innerHTML=msgs.map(m=>{
-      const me=m.from===state.user.email;
-      const canDelete = isAdOwner === true; 
-      return `
-        <div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}">
-          <div class="bubble">${escapeHtml(m.text)}</div>
-          ${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;">🚫 Ocultar</button>` : ''}
-        </div>`;
+      const me=m.from===state.user.email; const canDelete = isAdOwner === true; 
+      return `<div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}"><div class="bubble">${escapeHtml(m.text)}</div>${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;">🚫 Ocultar</button>` : ''}</div>`;
     }).join('');
     box.scrollTop = box.scrollHeight;
   } catch(e) { }
@@ -1000,27 +563,16 @@ async function loadMessages(adId, isAdOwner){
 async function hideMessage(messageId, adId, isAdOwner) {
   if(!confirm('Tem certeza que deseja ocultar esta mensagem para todos?')) return;
   try {
-    const res = await fetch(`${API}/api/messages/${messageId}/hide`, {
-      method: 'PUT', headers: { ...authHeaders() }
-    });
-    if(res.ok) {
-      toast('Mensagem ocultada');
-      await loadMessages(adId, isAdOwner); 
-    } else {
-      toast('Erro ao ocultar mensagem', true);
-    }
+    const res = await fetch(`${API}/api/messages/${messageId}/hide`, { method: 'PUT', headers: { ...authHeaders() } });
+    if(res.ok) { toast('Mensagem ocultada'); await loadMessages(adId, isAdOwner); } else { toast('Erro ao ocultar mensagem', true); }
   } catch(e) { toast('Erro de conexão', true); }
 }
 
 async function sendMessage(adId){
-  const input=document.getElementById('chatInput');
-  const text=input.value.trim(); if(!text)return;
+  const input=document.getElementById('chatInput'); const text=input.value.trim(); if(!text)return;
   input.value='';
   try {
-    await fetch(API + '/api/ads/' + adId + '/messages', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ text })
-    });
+    await fetch(API + '/api/ads/' + adId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ text }) });
     await loadMessages(adId);
   } catch(e) { toast('Error al enviar', true); }
 }
@@ -1028,8 +580,7 @@ async function sendMessage(adId){
 async function deleteAd(id){
   if(!confirm('¿Seguro que quieres eliminar este anuncio?')) return;
   try {
-    const res = await fetch(API + '/api/ads/' + id, { method: 'DELETE', headers: authHeaders() });
-    const data = await res.json();
+    const res = await fetch(API + '/api/ads/' + id, { method: 'DELETE', headers: authHeaders() }); const data = await res.json();
     if (!res.ok) { toast(data.error || 'Error', true); return; }
     closeModal('detailModal'); toast('Anuncio eliminado'); loadAds();
   } catch(e) { toast('Error de conexión', true); }
@@ -1040,291 +591,111 @@ function reportAd(){ toast('🚩 Denuncia registrada. Revisaremos el anuncio.');
 async function checkPaymentReturn(){
   const params = new URLSearchParams(window.location.search);
   if(params.get('collection_status') === 'approved' || window.location.pathname.includes('pago-exitoso')){
-    await new Promise(r => setTimeout(r, 2000));
-    toast('✅ Pago confirmado. Tu anuncio será publicado en breve.');
-    window.history.replaceState({}, '', '/');
-    loadAds();
+    await new Promise(r => setTimeout(r, 2000)); toast('✅ Pago confirmado. Tu anuncio será publicado en breve.'); window.history.replaceState({}, '', '/'); loadAds();
   }
 }
 
-refreshAuth();
-loadAds();
-checkPaymentReturn();
-registerSiteVisit();
-
 function initTheme() {
-  const savedTheme = localStorage.getItem('kurdu_theme');
-  const themeToggleBtn = document.getElementById('themeToggle');
-  if (!themeToggleBtn) return;
-  if (savedTheme === 'dark') {
-    document.body.classList.add('dark-mode');
-    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>';
-  } else {
-    document.body.classList.remove('dark-mode');
-    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>';
-  }
+  const savedTheme = localStorage.getItem('kurdu_theme'); const themeToggleBtn = document.getElementById('themeToggle'); if (!themeToggleBtn) return;
+  if (savedTheme === 'dark') { document.body.classList.add('dark-mode'); themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>'; } else { document.body.classList.remove('dark-mode'); themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>'; }
   lucide.createIcons();
 }
 
 function toggleTheme() {
-  const body = document.body;
-  const themeToggleBtn = document.getElementById('themeToggle');
-  if (!themeToggleBtn) return;
+  const body = document.body; const themeToggleBtn = document.getElementById('themeToggle'); if (!themeToggleBtn) return;
   body.classList.toggle('dark-mode');
-  if (body.classList.contains('dark-mode')) {
-    localStorage.setItem('kurdu_theme', 'dark');
-    themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>';
-  } else {
-    localStorage.setItem('kurdu_theme', 'light');
-    themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>';
-  }
+  if (body.classList.contains('dark-mode')) { localStorage.setItem('kurdu_theme', 'dark'); themeToggleBtn.innerHTML = '<i data-lucide="sun"></i>'; } else { localStorage.setItem('kurdu_theme', 'light'); themeToggleBtn.innerHTML = '<i data-lucide="moon"></i>'; }
   lucide.createIcons();
 }
 
-initTheme();
-
 async function sendSuggestion() {
-  const type = document.getElementById('suggType').value;
-  const text = document.getElementById('suggText').value.trim();
+  const type = document.getElementById('suggType').value; const text = document.getElementById('suggText').value.trim();
   if (!text) { toast('Por favor, escreva sua sugestão', true); return; }
   try {
-    const res = await fetch(API + '/api/suggestions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: type, text: text, userEmail: state.user ? state.user.email : 'Anónimo' })
-    });
+    const res = await fetch(API + '/api/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, text: text, userEmail: state.user ? state.user.email : 'Anónimo' }) });
     if (!res.ok) throw new Error('Error');
-    closeModal('suggestionModal');
-    document.getElementById('suggText').value = ''; 
-    toast('✅ Sugestão enviada! Muito obrigado.');
+    closeModal('suggestionModal'); document.getElementById('suggText').value = ''; toast('✅ Sugestão enviada! Muito obrigado.');
   } catch(e) { toast('Erro ao enviar sugestão', true); }
 }
 
 function copyPixCode() {
-  const input = document.getElementById('pixCodeInput');
-  input.select();
-  input.setSelectionRange(0, 99999); 
-  document.execCommand("copy");
-  toast('✅ Código Pix copiado!', false);
+  const input = document.getElementById('pixCodeInput'); input.select(); input.setSelectionRange(0, 99999); document.execCommand("copy"); toast('✅ Código Pix copiado!', false);
 }
 
 async function verifyPayment() {
   if (!window.currentPaymentId) { toast('Error: No se encontró el ID del pago', true); return; }
   toast('Verificando pago...');
   try {
-    const res = await fetch(API + '/api/payment/verify-manual', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ paymentId: window.currentPaymentId })
-    });
+    const res = await fetch(API + '/api/payment/verify-manual', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ paymentId: window.currentPaymentId }) });
     const data = await res.json();
-    if (res.ok) {
-      toast('✅ Pago confirmado! Anúncio publicado.');
-      closeModal('pixModal');
-      loadAds(); 
-    } else {
-      toast(data.error, true);
-    }
+    if (res.ok) { toast('✅ Pago confirmado! Anúncio publicado.'); closeModal('pixModal'); loadAds(); } else { toast(data.error, true); }
   } catch (e) { toast('Erro ao verificar', true); }
 }
 
 async function generateShareCard(adId) {
   const ad = state.ads.find(a => a.id === adId);
   if (!ad) return;
-
   const catLabels = { emprego: 'Emprego', servico: 'Serviço', busco: 'Compra/Venda', aluguel: 'Aluguel', varios: 'Especiais', doacao: 'Doação' };
-  
   document.getElementById('card-cat').innerText = catLabels[ad.cat] || 'Anúncio';
   document.getElementById('card-title').innerText = ad.title;
   document.getElementById('card-desc').innerText = ad.desc;
   document.getElementById('card-price').innerText = ad.price || 'A combinar';
   document.getElementById('card-author').innerText = ad.authorName;
-  
   const imgEl = document.getElementById('card-image');
   const imgContainer = document.getElementById('card-image-container');
-  
-  if (ad.imageUrl) {
-    imgEl.src = ad.imageUrl;
-    imgContainer.style.display = 'flex';
-  } else {
-    imgContainer.style.display = 'none'; 
-  }
-
+  if (ad.imageUrl) { imgEl.src = ad.imageUrl; imgContainer.style.display = 'flex'; } else { imgContainer.style.display = 'none'; }
   toast('Gerando imagem... aguarde');
-  await new Promise(resolve => setTimeout(resolve, 500));
-
   const card = document.getElementById('shareCard');
+  card.removeAttribute('hidden'); 
+  await new Promise(resolve => setTimeout(resolve, 500));
   try {
-    const canvas = await html2canvas(card, {
-      scale: 1, useCORS: true, backgroundColor: '#111827'
-    });
-
+    const canvas = await html2canvas(card, { scale: 1, useCORS: true, backgroundColor: '#111827' });
+    card.setAttribute('hidden', ''); 
     canvas.toBlob(async (blob) => {
       const file = new File([blob], `kurdu-${ad.id}.png`, { type: 'image/png' });
-
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: ad.title, text: 'Olha o que encontrei no Kurdu!' });
-          toast('✅ Imagem compartilhada!');
-        } catch (error) {
-          if (error.name !== 'AbortError') toast('Erro ao compartilhar', true);
-        }
+        try { await navigator.share({ files: [file], title: ad.title, text: 'Olha o que encontrei no Kurdu!' }); toast('✅ Imagem compartilhada!'); } catch (error) { if (error.name !== 'AbortError') toast('Erro ao compartilhar', true); }
       } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `kurdu-${ad.id}.png`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast('✅ Imagem baixada! Poste nos seus Stories.');
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `kurdu-${ad.id}.png`; a.click(); URL.revokeObjectURL(url); toast('✅ Imagem baixada! Poste nos seus Stories.');
       }
     }, 'image/png');
-
-  } catch (error) {
-    console.error("Erro ao gerar cartão:", error);
-    toast('Erro ao gerar a imagem', true);
-  }
+  } catch (error) { card.setAttribute('hidden', ''); console.error("Erro ao gerar cartão:", error); toast('Erro ao gerar a imagem', true); }
 }
 
 async function sharePage() {
   if (navigator.share) {
-    try {
-      await navigator.share({
-        title: 'Kurdu - Classificados',
-        text: '¡Descubra vagas, serviços e oportunidades na sua comunidade!',
-        url: window.location.origin
-      });
-    } catch (error) { }
+    try { await navigator.share({ title: 'Kurdu - Classificados', text: '¡Descubra vagas, serviços e oportunidades na sua comunidade!', url: window.location.origin }); } catch (error) { }
   } else {
-    try {
-      await navigator.clipboard.writeText(window.location.origin);
-      toast('✅ Enlace copiado al portapapeles. ¡Pégalo donde quieras!');
-    } catch (err) {
-      prompt('Copia este enlace para compartir:', window.location.origin);
-    }
+    try { await navigator.clipboard.writeText(window.location.origin); toast('✅ Enlace copiado al portapapeles. ¡Pégalo donde quieras!'); } catch (err) { prompt('Copia este enlace para compartir:', window.location.origin); }
   }
 }
 
-let newProfileAvatarBase64 = null;
-
-async function openProfile() {
-  if (!state.user) return;
-  
-  // Limpiar previews
-  newProfileAvatarBase64 = null;
-  document.getElementById('profileImageFile').value = '';
-  
-  // Llenar datos actuales
-  document.getElementById('profileNameInput').value = state.user.name;
-  
-  const imgPreview = document.getElementById('profileAvatarPreview');
-  const placeholder = document.getElementById('profileAvatarPlaceholder');
-  
-  if (state.user.avatar_url) {
-    imgPreview.src = state.user.avatar_url;
-    imgPreview.style.display = 'block';
-    placeholder.style.display = 'none';
-  } else {
-    imgPreview.style.display = 'none';
-    placeholder.style.display = 'flex';
-  }
-
-  openModal('profileModal');
-}
-
-function previewProfileImage(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    newProfileAvatarBase64 = e.target.result;
-    const imgPreview = document.getElementById('profileAvatarPreview');
-    imgPreview.src = e.target.result;
-    imgPreview.style.display = 'block';
-    document.getElementById('profileAvatarPlaceholder').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-async function saveProfile() {
-  const name = document.getElementById('profileNameInput').value.trim();
-  if (!name) { toast('O nome não pode estar vazio', true); return; }
-
-  const formData = new FormData();
-  formData.append('name', name);
-  
-  // Si hay una nueva imagen seleccionada, la convertimos a archivo
-  if (newProfileAvatarBase64) {
-    const res = await fetch(newProfileAvatarBase64);
-    const blob = await res.blob();
-    formData.append('avatar', blob, 'avatar.jpg');
-  }
-
-  try {
-    toast('Salvando...');
-    const response = await fetch(API + '/api/user/profile', {
-      method: 'PUT',
-      headers: { ...authHeaders() }, // Importante: NO poner Content-Type con FormData
-      body: formData
-    });
-
-    const data = await response.json();
-    
-    if (!response.ok) {
-      toast(data.error || 'Erro ao salvar', true);
-      return;
-    }
-
-    // Actualizar el estado local y el localStorage
-    state.user.name = data.name;
-    if (data.avatar_url) state.user.avatar_url = data.avatar_url;
-    localStorage.setItem('aj_user', JSON.stringify(state.user));
-
-    closeModal('profileModal');
-    refreshAuth(); // Refrescar header
-    toast('✅ Perfil atualizado com sucesso!');
-
-  } catch (error) {
-    toast('Erro de conexão', true);
-  }
-}
+// ================== LÓGICA DE ADMIN Y MÉTRICAS ==================
 async function checkAdminAndLoadMetrics() {
   if (!state.user || !state.token) return;
-
   try {
-    // 1. Preguntar al backend si este usuario es admin
-    const checkRes = await fetch(API + '/api/admin/check', { 
-      headers: authHeaders() 
-    });
+    const checkRes = await fetch(API + '/api/admin/check', { headers: authHeaders() });
     const checkData = await checkRes.json();
-
-    if (!checkData.isAdmin) return; // No es admin: no hace nada, no muestra nada
-
-    // 2. Es admin: mostrar el bloque y cargar métricas
-    const metricsBlock = document.getElementById('adminMetrics');
-    metricsBlock.classList.remove('admin-only'); // Quitar el hidden
-
-    const metricsRes = await fetch(API + '/api/admin/metrics', { 
-      headers: authHeaders() 
-    });
-    
+    if (!checkData.isAdmin) return;
+    document.getElementById('adminMetrics').classList.remove('admin-only');
+    const metricsRes = await fetch(API + '/api/admin/metrics', { headers: authHeaders() });
     if (metricsRes.ok) {
       const metrics = await metricsRes.json();
       document.getElementById('metricVisits').textContent = metrics.visits.toLocaleString('pt-BR');
       document.getElementById('metricUsers').textContent = metrics.users.toLocaleString('pt-BR');
     }
-  } catch (e) {
-    console.warn('No se pudieron cargar las métricas:', e);
-  }
+  } catch (e) { console.warn('No se pudieron cargar las métricas:', e); }
 }
 
-// Registrar una visita al cargar la página (público)
 async function registerVisit() {
-  try {
-    await fetch(API + '/api/metrics/visit', { method: 'POST' });
-  } catch (e) { /* silencioso */ }
+  try { await fetch(API + '/api/metrics/visit', { method: 'POST' }); } catch (e) { }
 }
 
-// Llamar a estas funciones al final del script
+// INICIALIZACIÓN
+refreshAuth(); 
+loadAds(); 
+checkPaymentReturn(); 
+initTheme(); 
 registerVisit();
 lucide.createIcons();
 </script>
