@@ -550,22 +550,63 @@ async function openDetail(id){
 async function loadMessages(adId, isAdOwner){
   try {
     const res = await fetch(API + '/api/ads/' + adId + '/messages', { headers: authHeaders() });
-    const msgs = await res.json(); const box=document.getElementById('chatBox'); if(!box) return;
-    if(!msgs.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; return; }
-    box.innerHTML=msgs.map(m=>{
-      const me=m.from===state.user.email; const canDelete = isAdOwner === true; 
-      return `<div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}"><div class="bubble">${escapeHtml(m.text)}</div>${canDelete ? `<button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;">🚫 Ocultar</button>` : ''}</div>`;
+    const msgs = await res.json();
+    const box = document.getElementById('chatBox'); 
+    if(!box) return;
+    
+    if(!msgs.length){ 
+      box.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:80px">Nenhuma mensagem ainda.</p>`; 
+      return; 
+    }
+
+    box.innerHTML = msgs.map(m => {
+      const me = m.from === state.user.email;
+      // 🔑 SOLO el dueño del anuncio ve el botón de eliminar
+      const canDelete = isAdOwner === true; 
+      
+      return `
+        <div class="chat-msg ${me?'me':''}" style="position:relative; display:flex; flex-direction:column; align-items:${me?'flex-end':'flex-start'}">
+          <div class="bubble">${escapeHtml(m.text)}</div>
+          ${canDelete ? `
+            <button onclick="hideMessage('${m.id}', '${adId}', ${isAdOwner})" 
+              style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-top:4px; text-decoration:underline;">
+              🚫 Ocultar
+            </button>` : ''}
+        </div>`;
     }).join('');
     box.scrollTop = box.scrollHeight;
-  } catch(e) { }
+  } catch(e) { 
+    console.error("Error cargando mensajes:", e);
+  }
 }
 
 async function hideMessage(messageId, adId, isAdOwner) {
   if(!confirm('Tem certeza que deseja ocultar esta mensagem para todos?')) return;
+  
   try {
-    const res = await fetch(`${API}/api/messages/${messageId}/hide`, { method: 'PUT', headers: { ...authHeaders() } });
-    if(res.ok) { toast('Mensagem ocultada'); await loadMessages(adId, isAdOwner); } else { toast('Erro ao ocultar mensagem', true); }
-  } catch(e) { toast('Erro de conexão', true); }
+    const res = await fetch(`${API}/api/messages/${messageId}/hide`, {
+      method: 'PUT',
+      headers: { ...authHeaders() }
+    });
+    
+    if(res.ok) {
+      toast('✅ Mensagem ocultada');
+      // 🔑 Actualización instantánea: quitar el mensaje del DOM sin recargar
+      const msgElement = document.querySelector(`[onclick*="'${messageId}'"]`)?.closest('.chat-msg');
+      if (msgElement) {
+        msgElement.style.opacity = '0.3';
+        msgElement.style.pointerEvents = 'none';
+        setTimeout(() => msgElement.remove(), 300);
+      }
+      // Opcional: recargar para confirmar sincronización con el servidor
+      await loadMessages(adId, isAdOwner);
+    } else {
+      const data = await res.json();
+      toast(data.error || 'Erro ao ocultar mensagem', true);
+    }
+  } catch(e) {
+    toast('Erro de conexão', true);
+  }
 }
 
 async function sendMessage(adId){

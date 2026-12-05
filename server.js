@@ -212,15 +212,76 @@ app.post('/api/ads/:id/messages', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
+// ================= RUTAS DE CHAT =================
+
+// Ocultar un mensaje (SOLO el dueño del anuncio)
 app.put('/api/messages/:id/hide', auth, async (req, res) => {
   try {
     const messageId = req.params.id;
-    const { data: message, error: msgError } = await supabase.from('messages').select('*, ads(author_email)').eq('id', messageId).single();
-    if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
-    if (message.ads.author_email !== req.user.email) return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
-    await supabase.from('messages').update({ is_hidden: true }).eq('id', messageId);
-    res.json({ ok: true, message: 'Mensagem ocultada com sucesso' });
-  } catch (err) { res.status(500).json({ error: 'Erro interno ao ocultar mensagem' }); }
+    const userEmail = req.user.email;
+
+    // 1. Buscar el mensaje y el anuncio asociado (JOIN)
+    const { data: message, error: msgError } = await supabase
+      .from('messages')
+      .select('id, sender_email, ad_id, ads(author_email)')
+      .eq('id', messageId)
+      .single();
+
+    if (msgError || !message) {
+      return res.status(404).json({ error: 'Mensagem não encontrada' });
+    }
+
+    // 2. VALIDACIÓN CRÍTICA: ¿Es el dueño del anuncio?
+    const isAdOwner = message.ads.author_email === userEmail;
+    
+    if (!isAdOwner) {
+      return res.status(403).json({ 
+        error: 'Apenas o anunciante pode ocultar mensagens neste anúncio.' 
+      });
+    }
+
+    // 3. Soft-delete: marcar como oculto
+    const { error: updateError } = await supabase
+      .from('messages')
+      .update({ is_hidden: true })
+      .eq('id', messageId);
+
+    if (updateError) throw updateError;
+
+    res.json({ 
+      ok: true, 
+      message: 'Mensagem ocultada com sucesso',
+      messageId: messageId 
+    });
+
+  } catch (err) {
+    console.error('Error hiding message:', err);
+    res.status(500).json({ error: 'Erro interno ao ocultar mensagem' });
+  }
+});
+
+// Obtener mensajes (ya filtra los ocultos automáticamente)
+app.get('/api/ads/:id/messages', auth, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('ad_id', req.params.id)
+      .eq('is_hidden', false)
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    const mapped = (data || []).map(m => ({
+      id: m.id,
+      from: m.sender_email,
+      text: m.text,
+      date: m.created_at
+    }));
+    res.json(mapped);
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao carregar mensagens' });
+  }
 });
 
 // ================= RUTAS DE SUGERENCIAS =================
