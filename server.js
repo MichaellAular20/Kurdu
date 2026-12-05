@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 
 dotenv.config();
 
-// ⚠️ PON AQUÍ TU UUID DE ADMINISTRADOR REAL ⚠️
+// ⚠️ PON AQUÍ TU UUID DE ADMINISTRADOR REAL (Búscalo en la tabla 'users' de Supabase) ⚠️
 const ADMIN_USER_ID = 'dadc636c-9135-49da-82e2-bd646280b752'; 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -78,58 +78,6 @@ app.post('/api/login', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Error interno' }); }
 });
 
-// Obtener datos del perfil
-app.get('/api/user/profile', auth, async (req, res) => {
-  try {
-    const { data: user, error } = await supabase
-      .from('users')
-      .select('name, email, doc_type, doc, avatar_url')
-      .eq('id', req.user.id)
-      .single();
-      
-    if (error) throw error;
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: 'Erro ao carregar perfil' });
-  }
-});
-
-// Actualizar perfil (Nombre y Foto)
-app.put('/api/user/profile', auth, upload.single('avatar'), async (req, res) => {
-  try {
-    const { name } = req.body;
-    let avatarUrl = undefined;
-
-    if (!name) return res.status(400).json({ error: 'Nome é obrigatório' });
-
-    // Si el usuario subió una nueva foto, la moderamos y guardamos
-    if (req.file) {
-      const moderation = await moderateImage(req.file.buffer, req.file.mimetype);
-      if (moderation.blocked) {
-        return res.status(400).json({ error: '⚠️ Foto bloqueada: conteúdo inapropriado.' });
-      }
-      const base64 = req.file.buffer.toString('base64');
-      avatarUrl = `data:${req.file.mimetype};base64,${base64}`;
-    }
-
-    // Preparamos los datos a actualizar
-    const updateData = { name };
-    if (avatarUrl) updateData.avatar_url = avatarUrl;
-
-    const { error } = await supabase
-      .from('users')
-      .update(updateData)
-      .eq('id', req.user.id);
-
-    if (error) throw error;
-
-    res.json({ ok: true, name, avatar_url: avatarUrl });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao atualizar perfil' });
-  }
-});
-
 async function auth(req, res, next) {
   const token = req.headers.authorization?.replace('Bearer ', '');
   if (!token) return res.status(401).json({ error: 'No autenticado' });
@@ -142,19 +90,40 @@ async function auth(req, res, next) {
   } catch { return res.status(401).json({ error: 'Token inválido' }); }
 }
 
-// ================= RUTAS DE MÉTRICAS (ADMIN) =================
-app.get('/api/admin/check', auth, (req, res) => {
-  res.json({ isAdmin: req.user.id === ADMIN_USER_ID });
-});
-
-app.post('/api/metrics/visit', async (req, res) => {
+// ================= RUTAS DE PERFIL =================
+app.get('/api/user/profile', auth, async (req, res) => {
   try {
-    const { error } = await supabase.rpc('increment_visits');
+    const { data: user, error } = await supabase.from('users').select('name, email, doc_type, doc, avatar_url').eq('id', req.user.id).single();
     if (error) throw error;
-    res.json({ ok: true });
-  } catch (err) { res.status(500).json({ error: 'Error al registrar visita' }); }
+    res.json(user);
+  } catch (err) { res.status(500).json({ error: 'Erro ao carregar perfil' }); }
 });
 
+app.put('/api/user/profile', auth, upload.single('avatar'), async (req, res) => {
+  try {
+    const { name } = req.body;
+    let avatarUrl = undefined;
+    if (!name) return res.status(400).json({ error: 'Nome é obrigatório' });
+    if (req.file) {
+      const moderation = await moderateImage(req.file.buffer, req.file.mimetype);
+      if (moderation.blocked) return res.status(400).json({ error: '⚠️ Foto bloqueada: conteúdo inapropriado.' });
+      const base64 = req.file.buffer.toString('base64');
+      avatarUrl = `data:${req.file.mimetype};base64,${base64}`;
+    }
+    const updateData = { name };
+    if (avatarUrl) updateData.avatar_url = avatarUrl;
+    const { error } = await supabase.from('users').update(updateData).eq('id', req.user.id);
+    if (error) throw error;
+    res.json({ ok: true, name, avatar_url: avatarUrl });
+  } catch (err) { res.status(500).json({ error: 'Erro ao atualizar perfil' }); }
+});
+
+// ================= RUTAS DE MÉTRICAS (ADMIN) =================
+app.get('/api/admin/check', auth, (req, res) => { res.json({ isAdmin: req.user.id === ADMIN_USER_ID }); });
+app.post('/api/metrics/visit', async (req, res) => {
+  try { const { error } = await supabase.rpc('increment_visits'); if (error) throw error; res.json({ ok: true }); } 
+  catch (err) { res.status(500).json({ error: 'Error al registrar visita' }); }
+});
 app.get('/api/admin/metrics', auth, async (req, res) => {
   try {
     if (req.user.id !== ADMIN_USER_ID) return res.status(403).json({ error: 'Acesso negado' });
@@ -250,7 +219,7 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
   } catch (error) { res.status(500).json({ error: 'Error al verificar pago' }); }
 });
 
-// ================= RUTAS DE CHAT =================
+// ================= RUTAS DE CHAT Y MODERACIÓN =================
 app.get('/api/ads/:id/messages', auth, async (req, res) => {
   const { data } = await supabase.from('messages').select('*').eq('ad_id', req.params.id).eq('is_hidden', false).order('created_at', { ascending: true });
   const mapped = (data || []).map(m => ({ id: m.id, from: m.sender_email, text: m.text, date: m.created_at }));
@@ -264,76 +233,22 @@ app.post('/api/ads/:id/messages', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
-// ================= RUTAS DE CHAT =================
-
-// Ocultar un mensaje (SOLO el dueño del anuncio)
+// Ocultar mensaje: SOLO el dueño del anuncio puede hacerlo
 app.put('/api/messages/:id/hide', auth, async (req, res) => {
   try {
     const messageId = req.params.id;
-    const userEmail = req.user.email;
-
-    // 1. Buscar el mensaje y el anuncio asociado (JOIN)
-    const { data: message, error: msgError } = await supabase
-      .from('messages')
-      .select('id, sender_email, ad_id, ads(author_email)')
-      .eq('id', messageId)
-      .single();
-
-    if (msgError || !message) {
-      return res.status(404).json({ error: 'Mensagem não encontrada' });
-    }
-
-    // 2. VALIDACIÓN CRÍTICA: ¿Es el dueño del anuncio?
-    const isAdOwner = message.ads.author_email === userEmail;
+    const { data: message, error: msgError } = await supabase.from('messages').select('*, ads(author_email)').eq('id', messageId).single();
+    if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
     
-    if (!isAdOwner) {
-      return res.status(403).json({ 
-        error: 'Apenas o anunciante pode ocultar mensagens neste anúncio.' 
-      });
+    // Validación estricta: solo el dueño del anuncio
+    if (message.ads.author_email !== req.user.email) {
+      return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
     }
-
-    // 3. Soft-delete: marcar como oculto
-    const { error: updateError } = await supabase
-      .from('messages')
-      .update({ is_hidden: true })
-      .eq('id', messageId);
-
+    
+    const { error: updateError } = await supabase.from('messages').update({ is_hidden: true }).eq('id', messageId);
     if (updateError) throw updateError;
-
-    res.json({ 
-      ok: true, 
-      message: 'Mensagem ocultada com sucesso',
-      messageId: messageId 
-    });
-
-  } catch (err) {
-    console.error('Error hiding message:', err);
-    res.status(500).json({ error: 'Erro interno ao ocultar mensagem' });
-  }
-});
-
-// Obtener mensajes (ya filtra los ocultos automáticamente)
-app.get('/api/ads/:id/messages', auth, async (req, res) => {
-  try {
-    const { data, error } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('ad_id', req.params.id)
-      .eq('is_hidden', false)
-      .order('created_at', { ascending: true });
-
-    if (error) throw error;
-
-    const mapped = (data || []).map(m => ({
-      id: m.id,
-      from: m.sender_email,
-      text: m.text,
-      date: m.created_at
-    }));
-    res.json(mapped);
-  } catch (err) {
-    res.status(500).json({ error: 'Erro ao carregar mensagens' });
-  }
+    res.json({ ok: true, message: 'Mensagem ocultada com sucesso' });
+  } catch (err) { res.status(500).json({ error: 'Erro interno ao ocultar mensagem' }); }
 });
 
 // ================= RUTAS DE SUGERENCIAS =================
