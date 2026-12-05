@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kurdu - Classificados</title>
 
+  <!-- PWA MANIFEST -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  
+  <!-- Apple Touch Icon (para iOS) -->
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kurdu">
+
 <!-- LIBRERÍAS EXTERNAS -->
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -781,5 +791,23 @@ initTheme();
 registerVisit();
 lucide.createIcons();
 </script>
+
+<script>
+  // ============================================================
+  // REGISTRO DEL SERVICE WORKER (PWA)
+  // ============================================================
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          console.log('✅ Service Worker registrado:', registration.scope);
+        })
+        .catch((error) => {
+          console.error('❌ Error al registrar Service Worker:', error);
+        });
+    });
+  }
+</script>
+
 </body>
 </html>
