@@ -67,7 +67,10 @@ app.post('/api/register', async (req, res) => {
     if (error) throw error;
     try { await resend.emails.send({ from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>', to: email, subject: 'Bem-vindo ao Kurdu', html: `<h1>Olá ${name}</h1><p>Sua conta foi criada.</p>` }); } catch (e) { }
     res.json({ ok: true, user: { id: data.id, name: data.name, email: data.email, docType: data.doc_type, hasPaid: data.has_paid } });
-  } catch (err) { console.error(err); res.status(500).json({ error: 'Error interno' }); }
+  } catch (err) { 
+    console.error("ERROR EN REGISTRO:", err); 
+    res.status(500).json({ error: 'Error interno: ' + (err.message || err.details || 'Desconocido') }); 
+  }
 });
 
 app.post('/api/login', async (req, res) => {
