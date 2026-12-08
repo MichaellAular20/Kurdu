@@ -242,6 +242,37 @@
     stroke: inherit !important;
   }
 
+/* Ajustes para que todo quepa en celular */
+@media (max-width: 600px) {
+  /* Achicar el nombre de usuario y el botón Sair */
+  #authArea > div {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    max-width: 80px; /* Limita el ancho del nombre */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  #authArea .btn-sm {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+
+  /* Ajustar la barra de búsqueda para que no se aplaste */
+  .search-bar {
+    padding: 4px 8px !important;
+  }
+  .search-bar input {
+    font-size: 12px !important;
+  }
+  
+  /* Reducir un poco los iconos en celular */
+  .theme-toggle {
+    padding: 4px !important;
+  }
+}
+
 </style>
 
 
@@ -266,9 +297,8 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
 </head>
 <body>
 
-<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:10px; padding:8px 16px; background:var(--card); border-bottom:1px solid var(--border);">
+<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:6px; padding:8px 10px; background:var(--card); border-bottom:1px solid var(--border);">
   
-  <!-- Efecto de brillo -->
   <div class="glow-effect" style="position:absolute; top:0; left:0; width:300px; height:100%; z-index:0; pointer-events:none;">
     <div class="glow-pink"></div>
     <div class="glow-blue"></div>
@@ -276,30 +306,31 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
 
   <!-- LOGO -->
   <div class="logo-container" style="position:relative; z-index:1; display:flex; align-items:center; flex-shrink: 0;"> 
-    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 55px; width: auto; display: block;">
+    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 40px; width: auto; display: block;">
   </div>
 
   <!-- BARRA DE BÚSQUEDA -->
-  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width:0; margin:0 10px;">
-    <input type="text" id="searchInput" placeholder="Buscar...">
-    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
+  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 50px; margin:0 4px; padding: 6px 10px;">
+    <input type="text" id="searchInput" placeholder="Buscar..." style="font-size: 13px;">
+    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search" style="width: 16px; height: 16px;"></i></button>
   </div>
 
   <!-- CONTENEDOR DERECHO -->
-  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:8px; flex-shrink: 0;">
+  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:6px; flex-shrink: 0;">
     
-    <div id="authArea" style="display:flex; gap:8px; align-items: center;">
-      <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
-      <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
+    <div id="authArea" style="display:flex; gap:4px; align-items: center;">
+      <!-- Botones de login/cadastro -->
+      <button class="btn btn-primary" onclick="openModal('loginModal')" style="padding: 6px 10px; font-size: 12px;">Entrar</button>
+      <button class="btn btn-accent" onclick="openModal('registerModal')" style="padding: 6px 10px; font-size: 12px;">Cadastrar</button>
     </div>
 
     <!-- Botones de iconos -->
-    <div style="display: flex; gap: 8px;">
-        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center;">
-            <i data-lucide="moon"></i>
+    <div style="display: flex; gap: 4px;">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:6px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="moon" style="width: 18px; height: 18px;"></i>
         </button>
-        <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-            <i data-lucide="share-2"></i>
+        <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 6px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="share-2" style="width: 18px; height: 18px;"></i>
         </button>
     </div>
 
