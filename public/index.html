@@ -249,26 +249,26 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
     <div class="glow-blue"></div>
   </div>
 
-  <!-- LOGO: Reducido a 50px y con flex-shrink:0 para que no se aplaste -->
+  <!-- LOGO: Alto corregido a 40px para que no rompa el header -->
   <div class="logo-container" style="position:relative; z-index:1; display:flex; align-items:center; flex-shrink: 0;"> 
-    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 140px; width: auto; display: block; object-fit: contain;">
+    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 40px; width: auto; display: block; object-fit: contain;">
   </div>
 
-  <!-- BARRA DE BÚSQUEDA: flex:1 para ocupar el espacio restante -->
+  <!-- BARRA DE BÚSQUEDA -->
   <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width:0; margin:0 10px;">
-    <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
+    <input type="text" id="searchInput" placeholder="Buscar...">
     <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
   </div>
 
-  <!-- CONTENEDOR DERECHO: flex-shrink:0 para evitar que se aplasten los botones -->
-  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:12px; flex-shrink: 0;">
+  <!-- CONTENEDOR DERECHO -->
+  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:8px; flex-shrink: 0;">
     
-    <div id="authArea" style="display:flex; gap:8px;">
+    <div id="authArea" style="display:flex; gap:8px; align-items: center;">
       <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
     </div>
 
-    <!-- Agrupé los botones de iconos para que no se separen del todo -->
+    <!-- Botones de iconos agrupados -->
     <div style="display: flex; gap: 8px;">
         <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center;">
             <i data-lucide="moon"></i>
