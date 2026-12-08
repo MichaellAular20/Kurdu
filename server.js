@@ -239,7 +239,7 @@ app.post('/api/ads/:id/messages', auth, async (req, res) => {
     if (error) throw error;
     res.json({ ok: true });
   } catch (err) {
-    console.error('Error sending message:', err);
+    res.status(500).json({ error: 'Erro ao enviar mensagem: ' + err.message });
     res.status(500).json({ error: 'Erro ao enviar mensagem: ' + err.message });
   }
 });

@@ -47,7 +47,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 55px; /* Ajustado a la altura real del header */
+    height: 54px; /* Ajustado a la altura real del header */
     background: var(--card);
     z-index: -2;
     border-bottom: 1px solid var(--border);
@@ -89,7 +89,7 @@
   @keyframes pulseBlue { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 0.5; } }
   /* 👆 FIN DEL EFECTO DE LUZ 👆 */
 
-  nav.tabs { background:var(--card); border-bottom:1px solid var(--border); display:flex; gap:4px; padding:0 20px; overflow-x:auto; position:sticky; top:55px; z-index:99; }
+    nav.tabs { background:var(--card); border-bottom:1px solid var(--border); display:flex; gap:4px; padding:0 20px; overflow-x:auto; position:sticky; top:0; z-index:99; }
   nav.tabs button { background:none; border:none; padding:14px 18px; cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; white-space:nowrap; display: flex; align-items: center; gap: 5px; }
   nav.tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
   nav.tabs button i { color: inherit; stroke: inherit; }
@@ -139,7 +139,7 @@
     #authArea > div { padding: 2px 6px !important; font-size: 11px !important; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #authArea .btn-sm { padding: 2px 6px !important; font-size: 10px !important; }
     .search-bar input { font-size: 11px !important; }
-    nav.tabs { top: 50px !important; margin-top: -1px; }
+    nav.tabs { top: 0; }
   }
 </style>
 </head>
