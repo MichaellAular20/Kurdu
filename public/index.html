@@ -241,28 +241,43 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
 </head>
 <body>
 
-<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--border);">
+<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:10px; padding:8px 16px; background:var(--card); border-bottom:1px solid var(--border);">
+  
+  <!-- Efecto de brillo -->
   <div class="glow-effect" style="position:absolute; top:0; left:0; width:300px; height:100%; z-index:0; pointer-events:none;">
     <div class="glow-pink"></div>
     <div class="glow-blue"></div>
   </div>
 
-  <div class="logo-container" style="position:relative; z-index:1;">
-    <img src="kurdu B.png" alt="Logo Kurdu">
+  <!-- LOGO: Reducido a 50px y con flex-shrink:0 para que no se aplaste -->
+  <div class="logo-container" style="position:relative; z-index:1; display:flex; align-items:center; flex-shrink: 0;"> 
+    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 140px; width: auto; display: block; object-fit: contain;">
   </div>
 
-  <div class="search-bar" style="position:relative; z-index:1; flex:1; margin:0 20px;">
+  <!-- BARRA DE BÚSQUEDA: flex:1 para ocupar el espacio restante -->
+  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width:0; margin:0 10px;">
     <input type="text" id="searchInput" placeholder="Buscar servicio, trabajo, producto...">
     <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
   </div>
 
-  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:12px;">
+  <!-- CONTENEDOR DERECHO: flex-shrink:0 para evitar que se aplasten los botones -->
+  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:12px; flex-shrink: 0;">
+    
     <div id="authArea" style="display:flex; gap:8px;">
       <button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>
     </div>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer;"><i data-lucide="moon"></i></button>
-    <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer;"><i data-lucide="share-2"></i></button>
+
+    <!-- Agrupé los botones de iconos para que no se separen del todo -->
+    <div style="display: flex; gap: 8px;">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="moon"></i>
+        </button>
+        <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <i data-lucide="share-2"></i>
+        </button>
+    </div>
+
   </div>
 </header>
 
