@@ -135,6 +135,25 @@
     nav.tabs { top: 50px !important; margin-top: -1px; }
   }
 </style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1155711390500042');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 </head>
 <body>
 
@@ -452,6 +471,15 @@ async function confirmPublish() {
   const desc = document.getElementById('pubDesc').value.trim(); const price = document.getElementById('pubPrice').value.trim();
   const imageBase64 = state.pendingImageBase64;
   if(!title || !desc){ toast('Preencha título e descrição', true); return; }
+
+// Justo al iniciar el proceso de pago:
+if (typeof fbq === 'function') {
+  fbq('track', 'InitiateCheckout', {
+    value: 5.10,
+    currency: 'BRL'
+  });
+}
+
   try {
     toast('Gerando código Pix...'); 
     const res = await fetch(API + '/api/payment/create', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ cat, title, desc, price, imageBase64 }) });
@@ -560,6 +588,13 @@ function reportAd(){ toast('🚩 Denuncia registrada. Revisaremos el anuncio.');
 async function checkPaymentReturn(){
   const params = new URLSearchParams(window.location.search);
   if(params.get('collection_status') === 'approved' || window.location.pathname.includes('pago-exitoso')){
+// Solo cuando el pago esté confirmado:
+if (typeof fbq === 'function') {
+  fbq('track', 'Purchase', {
+    value: 5.10,
+    currency: 'BRL'
+  });
+}
     await new Promise(r => setTimeout(r, 2000)); toast('✅ Pago confirmado. Tu anuncio será publicado en breve.'); window.history.replaceState({}, '', '/'); loadAds();
   }
 }
