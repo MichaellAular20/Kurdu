@@ -14,6 +14,7 @@ import { fileURLToPath } from 'url';
 
 dotenv.config();
 
+// ⚠️ PON AQUÍ TU UUID DE ADMINISTRADOR REAL ⚠️
 const ADMIN_USER_ID = 'dadc636c-9135-49da-82e2-bd646280b752'; 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,12 @@ app.use(express.static('public'));
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+// 🔑 CONEXIÓN SEGURA A SUPABASE (USANDO SERVICE_ROLE PARA EVITAR ERRORES DE RLS)
+const supabase = createClient(
+  process.env.SUPABASE_URL, 
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
@@ -61,7 +67,7 @@ app.post('/api/register', async (req, res) => {
     if (error) throw error;
     try { await resend.emails.send({ from: process.env.RESEND_FROM || 'Kurdu <onboarding@resend.dev>', to: email, subject: 'Bem-vindo ao Kurdu', html: `<h1>Olá ${name}</h1><p>Sua conta foi criada.</p>` }); } catch (e) { }
     res.json({ ok: true, user: { id: data.id, name: data.name, email: data.email, docType: data.doc_type, hasPaid: data.has_paid } });
-  } catch (err) { res.status(500).json({ error: 'Error interno' }); }
+  } catch (err) { console.error(err); res.status(500).json({ error: 'Error interno' }); }
 });
 
 app.post('/api/login', async (req, res) => {
@@ -218,45 +224,20 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
 });
 
 // ================= RUTAS DE CHAT Y MODERACIÓN =================
-app.get('/api/ads/:id', auth, async (req, res) => {
-  try {
-    const { data, error } = await supabase.from('ads').select('*').eq('id', req.params.id).single();
-    
-    if (error) {
-      console.error('ERROR AL CARGAR ANUNCIO EN SUPABASE:', error);
-      return res.status(500).json({ error: error.message });
-    }
-    
-    if (!data) return res.status(404).json({ error: 'No encontrado' });
-    
-    res.json({ 
-      id: data.id, cat: data.cat, title: data.title, desc: data.description, 
-      price: data.price, imageUrl: data.image_url, authorEmail: data.author_email, 
-      authorName: data.author_name, date: data.created_at 
-    });
-  } catch (err) {
-    console.error('ERROR GENERAL:', err);
-    res.status(500).json({ error: 'Error interno del servidor' });
-  }
+app.get('/api/ads/:id/messages', auth, async (req, res) => {
+  const { data } = await supabase.from('messages').select('*').eq('ad_id', req.params.id).eq('is_hidden', false).order('created_at', { ascending: true });
+  const mapped = (data || []).map(m => ({ id: m.id, from: m.sender_email, text: m.text, date: m.created_at }));
+  res.json(mapped);
 });
+
 app.post('/api/ads/:id/messages', auth, async (req, res) => {
   try {
     const { text } = req.body;
     if (!text?.trim()) return res.status(400).json({ error: 'Mensagem vazia' });
-    
-    const { error } = await supabase.from('messages').insert([{ 
-      ad_id: req.params.id, 
-      sender_email: req.user.email, 
-      text: text.trim(),
-      is_hidden: false
-    }]);
-    
+    const { error } = await supabase.from('messages').insert([{ ad_id: req.params.id, sender_email: req.user.email, text: text.trim(), is_hidden: false }]);
     if (error) throw error;
     res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ error: 'Erro ao enviar mensagem: ' + err.message });
-    res.status(500).json({ error: 'Erro ao enviar mensagem: ' + err.message });
-  }
+  } catch (err) { res.status(500).json({ error: 'Erro ao enviar mensagem' }); }
 });
 
 app.put('/api/messages/:id/hide', auth, async (req, res) => {
@@ -264,11 +245,7 @@ app.put('/api/messages/:id/hide', auth, async (req, res) => {
     const messageId = req.params.id;
     const { data: message, error: msgError } = await supabase.from('messages').select('*, ads(author_email)').eq('id', messageId).single();
     if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
-    
-    if (message.ads.author_email !== req.user.email) {
-      return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
-    }
-    
+    if (message.ads.author_email !== req.user.email) return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
     const { error: updateError } = await supabase.from('messages').update({ is_hidden: true }).eq('id', messageId);
     if (updateError) throw updateError;
     res.json({ ok: true, message: 'Mensagem ocultada com sucesso' });
