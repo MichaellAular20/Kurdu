@@ -218,12 +218,27 @@ app.post('/api/payment/verify-manual', auth, async (req, res) => {
 });
 
 // ================= RUTAS DE CHAT Y MODERACIÓN =================
-app.get('/api/ads/:id/messages', auth, async (req, res) => {
-  const { data } = await supabase.from('messages').select('*').eq('ad_id', req.params.id).eq('is_hidden', false).order('created_at', { ascending: true });
-  const mapped = (data || []).map(m => ({ id: m.id, from: m.sender_email, text: m.text, date: m.created_at }));
-  res.json(mapped);
+app.get('/api/ads/:id', auth, async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('ads').select('*').eq('id', req.params.id).single();
+    
+    if (error) {
+      console.error('ERROR AL CARGAR ANUNCIO EN SUPABASE:', error);
+      return res.status(500).json({ error: error.message });
+    }
+    
+    if (!data) return res.status(404).json({ error: 'No encontrado' });
+    
+    res.json({ 
+      id: data.id, cat: data.cat, title: data.title, desc: data.description, 
+      price: data.price, imageUrl: data.image_url, authorEmail: data.author_email, 
+      authorName: data.author_name, date: data.created_at 
+    });
+  } catch (err) {
+    console.error('ERROR GENERAL:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
 });
-
 app.post('/api/ads/:id/messages', auth, async (req, res) => {
   try {
     const { text } = req.body;
