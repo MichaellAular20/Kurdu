@@ -273,6 +273,50 @@
   }
 }
 
+/* Arreglar el hueco entre el header y la barra de categorías en celular */
+@media (max-width: 600px) {
+  nav.tabs {
+    top: 57px !important; /* Ajusta este valor para que quede pegado */
+    margin-top: -1px; /* Elimina cualquier línea o espacio fantasma */
+  }
+}
+
+/* Ajustes para que el header quepa perfecto en celular */
+@media (max-width: 600px) {
+  /* Hacer el logo más pequeño en celular para darle espacio al buscador */
+  .logo-img {
+    height: 32px !important; 
+  }
+
+  /* Achicar un poco los iconos de la luna y compartir */
+  .theme-toggle {
+    padding: 5px !important;
+  }
+
+  /* Asegurar que el nombre de usuario y el botón Sair quepan bien */
+  #authArea > div {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    max-width: 90px; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  #authArea .btn-sm {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+
+  /* Darle un poco de aire a la barra de búsqueda */
+  .search-bar {
+    padding: 4px 8px !important;
+  }
+  .search-bar input {
+    font-size: 12px !important;
+  }
+}
+
 </style>
 
 
@@ -304,22 +348,21 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
     <div class="glow-blue"></div>
   </div>
 
-  <!-- LOGO -->
+  <!-- LOGO: Clase para hacerlo más pequeño en celular -->
   <div class="logo-container" style="position:relative; z-index:1; display:flex; align-items:center; flex-shrink: 0;"> 
-    <img src="kurdu B.png" alt="Logo Kurdu" style="height: 40px; width: auto; display: block;">
+    <img src="kurdu B.png" alt="Logo Kurdu" class="logo-img" style="height: 45px; width: auto; display: block;">
   </div>
 
-  <!-- BARRA DE BÚSQUEDA -->
-  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 50px; margin:0 4px; padding: 6px 10px;">
-    <input type="text" id="searchInput" placeholder="Buscar..." style="font-size: 13px;">
-    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search" style="width: 16px; height: 16px;"></i></button>
+  <!-- BARRA DE BÚSQUEDA: Con espacio garantizado -->
+  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 80px; margin:0 4px; padding: 6px 10px;">
+    <input type="text" id="searchInput" placeholder="Buscar...">
+    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
   </div>
 
   <!-- CONTENEDOR DERECHO -->
   <div style="position:relative; z-index:1; display:flex; align-items:center; gap:6px; flex-shrink: 0;">
     
     <div id="authArea" style="display:flex; gap:4px; align-items: center;">
-      <!-- Botones de login/cadastro -->
       <button class="btn btn-primary" onclick="openModal('loginModal')" style="padding: 6px 10px; font-size: 12px;">Entrar</button>
       <button class="btn btn-accent" onclick="openModal('registerModal')" style="padding: 6px 10px; font-size: 12px;">Cadastrar</button>
     </div>
