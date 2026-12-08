@@ -317,6 +317,34 @@
   }
 }
 
+/* Ajustes finos para celulares */
+@media (max-width: 600px) {
+  /* Logo más pequeño en celular */
+  .logo-img {
+    height: 30px !important; 
+  }
+
+  /* Reducir el botón de perfil y el botón Sair al máximo */
+  #authArea > div {
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+    max-width: 70px; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  #authArea .btn-sm {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+  }
+  
+  /* Ocultar el texto de la lupa o el placeholder si no cabe */
+  .search-bar input {
+    font-size: 11px !important;
+  }
+}
+
 </style>
 
 
@@ -341,39 +369,37 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
 </head>
 <body>
 
-<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:6px; padding:8px 10px; background:var(--card); border-bottom:1px solid var(--border);">
+<header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:4px; padding:6px 8px; background:var(--card); border-bottom:1px solid var(--border);">
   
   <div class="glow-effect" style="position:absolute; top:0; left:0; width:300px; height:100%; z-index:0; pointer-events:none;">
     <div class="glow-pink"></div>
     <div class="glow-blue"></div>
   </div>
 
-  <!-- LOGO: Clase para hacerlo más pequeño en celular -->
+  <!-- LOGO -->
   <div class="logo-container" style="position:relative; z-index:1; display:flex; align-items:center; flex-shrink: 0;"> 
-    <img src="kurdu B.png" alt="Logo Kurdu" class="logo-img" style="height: 45px; width: auto; display: block;">
+    <img src="kurdu B.png" alt="Logo Kurdu" class="logo-img" style="height: 40px; width: auto; display: block;">
   </div>
 
-  <!-- BARRA DE BÚSQUEDA: Con espacio garantizado -->
-  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 80px; margin:0 4px; padding: 6px 10px;">
-    <input type="text" id="searchInput" placeholder="Buscar...">
-    <button onclick="doSearch()" aria-label="Buscar"><i data-lucide="search"></i></button>
+  <!-- BARRA DE BÚSQUEDA -->
+  <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 40px; margin:0 2px; padding: 4px 8px; display: flex; align-items: center; overflow: hidden;">
+    <input type="text" id="searchInput" placeholder="Buscar..." style="flex: 1; min-width: 0; font-size: 13px;">
+    <!-- La lupa: flex-shrink 0 para que NUNCA desaparezca -->
+    <button onclick="doSearch()" aria-label="Buscar" style="flex-shrink: 0; padding: 0 4px; margin-left: 2px;"><i data-lucide="search" style="width: 16px; height: 16px;"></i></button>
   </div>
 
   <!-- CONTENEDOR DERECHO -->
-  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:6px; flex-shrink: 0;">
+  <div style="position:relative; z-index:1; display:flex; align-items:center; gap:4px; flex-shrink: 0;">
     
-    <div id="authArea" style="display:flex; gap:4px; align-items: center;">
-      <button class="btn btn-primary" onclick="openModal('loginModal')" style="padding: 6px 10px; font-size: 12px;">Entrar</button>
-      <button class="btn btn-accent" onclick="openModal('registerModal')" style="padding: 6px 10px; font-size: 12px;">Cadastrar</button>
-    </div>
+    <div id="authArea" style="display:flex; gap:2px; align-items: center;"></div>
 
     <!-- Botones de iconos -->
-    <div style="display: flex; gap: 4px;">
-        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:6px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center;">
-            <i data-lucide="moon" style="width: 18px; height: 18px;"></i>
+    <div style="display: flex; gap: 2px;">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:4px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
         </button>
-        <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 6px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-            <i data-lucide="share-2" style="width: 18px; height: 18px;"></i>
+        <button class="theme-toggle" id="shareBtn" onclick="sharePage()" title="Compartir Kurdu" style="background: var(--bg); border: 1px solid var(--border); padding: 4px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i data-lucide="share-2" style="width: 16px; height: 16px;"></i>
         </button>
     </div>
 
@@ -605,22 +631,21 @@ function refreshAuth(){
   const area=document.getElementById('authArea');
   if(state.user){
     const avatarHtml = state.user.avatar_url 
-      ? `<img src="${state.user.avatar_url}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">`
-      : `<i data-lucide="user" style="width:18px;height:18px;color:#38bdf8"></i>`;
+      ? `<img src="${state.user.avatar_url}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">`
+      : `<i data-lucide="user" style="width:14px;height:14px;color:#38bdf8; flex-shrink: 0;"></i>`;
 
     area.innerHTML = `
-      <div onclick="openProfile()" style="cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: var(--bg); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border);">
+      <div onclick="openProfile()" style="cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; background: var(--bg); padding: 3px 6px; border-radius: 20px; border: 1px solid var(--border); flex-shrink: 0;">
         ${avatarHtml} ${escapeHtml(state.user.name.split(' ')[0])}
       </div>
-      <button class="btn btn-outline btn-sm" onclick="logout()">Sair</button>`;
+      <button class="btn btn-outline btn-sm" onclick="logout()" style="padding: 3px 6px; font-size: 11px; flex-shrink: 0;">Sair</button>`;
   } else {
-    area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')">Entrar</button>
-      <button class="btn btn-accent" onclick="openModal('registerModal')">Cadastrar</button>`;
+    area.innerHTML=`<button class="btn btn-primary" onclick="openModal('loginModal')" style="padding: 4px 8px; font-size: 11px;">Entrar</button>
+      <button class="btn btn-accent" onclick="openModal('registerModal')" style="padding: 4px 8px; font-size: 11px;">Cadastrar</button>`;
   }
   lucide.createIcons();
   checkAdminAndLoadMetrics();
 }
-
 async function loadAds(){
   try {
     const res = await fetch(API + '/api/ads');
