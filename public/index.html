@@ -22,355 +22,132 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
   
-  /* Variables para el Modo Oscuro */
   body.dark-mode {
-    --primary: #3b82f6;
-    --primary-dark: #2563eb;
-    --bg: #111827;
-    --card: #1f2937;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --border: #374151;
-    background-image: 
-      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    --primary: #3b82f6; --primary-dark: #2563eb; --bg: #111827; --card: #1f2937;
+    --text: #f3f4f6; --muted: #9ca3af; --border: #374151;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   }
 
   :root {
-    --primary:#2563eb; 
-    --primary-dark:#1e40af; 
-    --accent:#fb24c5;
-    --bg:#f3f4f6; 
-    --card:#fff; 
-    --text:#111827; 
-    --muted:#6b7280;
-    --danger:#dc2626; 
-    --success:#16a34a; 
-    --border:#e5e7eb;
+    --primary:#2563eb; --primary-dark:#1e40af; --accent:#fb24c5; --bg:#f3f4f6; 
+    --card:#fff; --text:#111827; --muted:#6b7280; --danger:#dc2626; --success:#16a34a; --border:#e5e7eb;
   }
 
   body { 
     background-color: var(--bg);
-    background-image: 
-      linear-gradient(#e5e7eb 1px, transparent 1px),
-      linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
-    background-size: 30px 30px;
-    background-position: center top;
-    background-attachment: fixed;
-    color: var(--text); 
-    padding-bottom: 70px; 
+    background-image: linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+    background-size: 30px 30px; background-position: center top; background-attachment: fixed;
+    color: var(--text); padding-bottom: 70px; 
+  }
+
+  /* Fondo base del header (detrás del efecto de luz) */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 55px; /* Ajustado a la altura real del header */
+    background: var(--card);
+    z-index: -2;
+    border-bottom: 1px solid var(--border);
   }
 
   header {
-    background:var(--card); border-bottom:1px solid var(--border);
-    position:sticky; top:0; z-index:100; padding:12px 20px;
-    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    background: transparent;
+    border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100; padding:6px 8px;
+    display:flex; align-items:center; justify-content:space-between; gap:4px;
   }
-  .logo-container { display: flex; align-items: center; }
-  .logo-container img { height: 40px; width: auto; }
-  
+  .logo-container img { height: 40px; width: auto; display: block; }
   .search-bar {
-    flex:1; min-width:200px; display:flex; align-items:center;
-    background:var(--bg); border-radius:24px; padding:8px 16px;
-    border:1px solid var(--border);
+    flex:1; min-width: 40px; margin:0 2px; padding: 4px 8px;
+    display: flex; align-items: center; overflow: hidden;
+    background: var(--bg); border-radius: 24px; border: 1px solid var(--border);
   }
-  .search-bar input { flex:1; border:none; background:transparent; outline:none; font-size:14px; }
-  .search-bar button { background:none; border:none; font-size:18px; cursor:pointer; }
-  
-  .btn {
-    padding:9px 18px; border:none; border-radius:8px; cursor:pointer;
-    font-size:14px; font-weight:600; transition:.2s;
-  }
+  .search-bar input { flex: 1; min-width: 0; font-size: 13px; border:none; background:transparent; outline:none; color: var(--text); }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar button { flex-shrink: 0; padding: 0 4px; background:none; border:none; cursor:pointer; }
+  .search-bar button i { color: var(--text); stroke: var(--text); width: 16px; height: 16px; }
+
+  .btn { padding:9px 18px; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; transition:.2s; }
   .btn-primary { background:var(--primary); color:#fff; }
-  .btn-primary:hover { background:var(--primary-dark); }
   .btn-accent { background:var(--accent); color:#fff; }
   .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
   .btn-danger { background:var(--danger); color:#fff; }
-  .btn-sm { padding:6px 12px; font-size:13px; }
+  .btn-sm { padding:4px 8px; font-size:11px; }
 
-  #authArea { display: flex; gap: 8px; align-items: center; }
+  #authArea { display: flex; gap: 4px; align-items: center; }
+  .theme-toggle { background: transparent; border: 1px solid var(--border); padding:4px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .theme-toggle i { color: var(--text); stroke: var(--text); width: 16px; height: 16px; }
 
-  .theme-toggle {
-    background: transparent; border: none; font-size: 20px; cursor: pointer;
-    padding: 8px; border-radius: 50%; transition: 0.3s;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .theme-toggle:hover { background: var(--border); }
-
-  nav.tabs {
-    background:var(--card); border-bottom:1px solid var(--border);
-    display:flex; gap:4px; padding:0 20px; overflow-x:auto;
-    position:sticky; top:65px; z-index:99;
-  }
-  nav.tabs button {
-    background:none; border:none; padding:14px 18px; cursor:pointer;
-    font-size:14px; font-weight:600; color:var(--muted);
-    border-bottom:3px solid transparent; white-space:nowrap;
-    display: flex; align-items: center; gap: 5px;
-  }
-  nav.tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
-
-  main { max-width:900px; margin:0 auto; padding:20px; }
-  
-  .card {
-    background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px;
-    box-shadow:0 2px 5px rgba(0,0,0,0.05); cursor:pointer;
-    transition:transform 0.2s ease, box-shadow 0.2s ease;
-    border:1px solid rgba(229, 231, 235, 0.5);
-  }
-  .card:hover { 
-    transform:translateY(-4px) scale(1.01); 
-    box-shadow:0 10px 15px -3px rgba(0,0,0,0.1); 
-    border-color: rgba(37, 99, 235, 0.3);
-  }
-  .card-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:8px; }
-  .badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; text-transform:uppercase; }
-  .badge-emprego { background:#dbeafe; color:#1e40af; } 
-  .badge-varios { background:#fef3c7; color:#92400e; }
-  .badge-doacao { background:#dcfce7; color:#166534; } 
-  .badge-busco { background:#fce7f3; color:#9d174d; }
-  .badge-servico { background:#ede9fe; color:#5b21b6; }
-  .badge-aluguel { background:#cffafe; color:#155e75; }
-  .card h3 { font-size:15px; margin-bottom:4px; }
-  .card p { font-size:13px; color:var(--muted); line-height:1.4; margin:4px 0; }
-  .card-meta { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; align-items: center;}
-  .price { font-size:16px; font-weight:700; color:var(--success); }
-
-  .modal-overlay {
-    position:fixed; inset:0; background:rgba(0,0,0,.55);
-    display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
-  }
-  .modal-overlay.open { display:flex; }
-  .modal {
-    background:var(--card); border-radius:14px; max-width:520px; width:100%;
-    max-height:90vh; overflow-y:auto; padding:26px; position:relative;
-  }
-  .modal h2 { font-size:20px; margin-bottom:16px; }
-  .modal .close {
-    position:absolute; top:14px; right:16px; background:none; border:none;
-    font-size:24px; cursor:pointer; color:var(--muted);
-  }
-  .form-group { margin-bottom:14px; }
-  .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
-  .form-group input, .form-group textarea, .form-group select {
-    width:100%; padding:10px 12px; border:1px solid var(--border);
-    border-radius:8px; font-size:14px; outline:none; font-family:inherit;
-  }
-  .form-group input:focus, .form-group textarea:focus { border-color:var(--primary); }
-  .error-msg { color:var(--danger); font-size:12px; margin-top:4px; display:none; }
-
-  .chat-box { border:1px solid var(--border); border-radius:10px; height:240px; overflow-y:auto; padding:12px; background:var(--bg); margin-bottom:12px; }
-  .chat-msg { margin-bottom:10px; max-width:80%; transition: opacity 0.3s; }
-  .chat-msg.me { margin-left:auto; text-align:right; }
-  .chat-msg .bubble { display:inline-block; padding:8px 12px; border-radius:12px; font-size:14px; background:#e5e7eb; color: #111; }
-  .chat-msg.me .bubble { background:var(--primary); color:#fff; }
-  .chat-input { display:flex; gap:8px; }
-
-  .toast {
-    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
-    background:var(--text); color:#fff; padding:12px 22px; border-radius:10px;
-    font-size:14px; opacity:0; transition:.3s; z-index:2000;
-  }
-  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
-
-  .fab {
-    position:fixed; bottom:20px; right:20px; width:58px; height:58px;
-    border-radius:50%; background:var(--accent); color:#fff; border:none;
-    font-size:28px; cursor:pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
-    z-index:200; display: flex; justify-content: center; align-items: center; transition: 0.3s;
-  }
-  .fab:hover { transform: scale(1.05); }
-
-  .fab-small {
-    position: fixed; bottom: 90px; right: 25px; width: 44px; height: 44px;
-    border-radius: 50%; background: #ffffff; color: #111827;
-    border: 1px solid var(--border); font-size: 20px; cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); z-index: 200;
-    display: flex; justify-content: center; align-items: center; transition: all 0.2s ease;
-  }
-  .fab-small:hover { transform: scale(1.1); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15); }
-  body.dark-mode .fab-small { background: var(--card); color: var(--text); }
-
-  .empty { text-align:center; padding:50px 20px; color:var(--muted); }
-  .empty .icon { font-size:48px; margin-bottom:10px; }
-  .hidden { display:none !important; }
-  .pay-box { background:#fffbeb; border:1px solid #fde68a; padding:14px; border-radius:10px; margin:14px 0; font-size:13px; }
-  .img-preview { max-width:120px; border-radius:8px; margin-top:8px; }
-  
-  .ad-image {
-    width: 100%; max-height: 500px; object-fit: contain;
-    background-color: #000; border-radius: 8px; margin: 8px 0; display: block;
-  }
-
+  /* 👇 EFECTO DE LUZ RESTAURADO 👇 */
+  .glow-effect { position: absolute; top: 0; left: 0; width: 300px; height: 100%; z-index: -1; pointer-events: none; }
   .glow-pink { position: absolute; top: -50px; left: -50px; width: 200px; height: 200px; background: #fb24c5; border-radius: 50%; filter: blur(60px); opacity: 0.4; animation: pulsePink 5s infinite alternate; }
   .glow-blue { position: absolute; top: 20px; left: 60px; width: 150px; height: 150px; background: #2563eb; border-radius: 50%; filter: blur(60px); opacity: 0.4; animation: pulseBlue 6s infinite alternate; }
   @keyframes pulsePink { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 0.5; } }
   @keyframes pulseBlue { 0% { transform: scale(1); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 0.5; } }
+  /* 👆 FIN DEL EFECTO DE LUZ 👆 */
 
-  @media (max-width: 600px) { nav.tabs { top: 120px; } }
+  nav.tabs { background:var(--card); border-bottom:1px solid var(--border); display:flex; gap:4px; padding:0 20px; overflow-x:auto; position:sticky; top:55px; z-index:99; }
+  nav.tabs button { background:none; border:none; padding:14px 18px; cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; white-space:nowrap; display: flex; align-items: center; gap: 5px; }
+  nav.tabs button.active { color:var(--primary); border-bottom-color:var(--primary); }
+  nav.tabs button i { color: inherit; stroke: inherit; }
 
-  #shareCard {
-    position: absolute !important; left: -9999px !important; top: -9999px !important;
-    width: 1080px; height: 1920px; background-color: #111827; color: white;
-    font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column;
-    justify-content: space-between; padding: 80px; box-sizing: border-box; overflow: hidden;
-  }
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; box-shadow:0 2px 5px rgba(0,0,0,0.05); cursor:pointer; border:1px solid var(--border); }
+  .card-header { display:flex; justify-content:space-between; margin-bottom:8px; }
+  .badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; text-transform:uppercase; }
+  .badge-emprego { background:#dbeafe; color:#1e40af; } .badge-varios { background:#fef3c7; color:#92400e; }
+  .badge-doacao { background:#dcfce7; color:#166534; } .badge-busco { background:#fce7f3; color:#9d174d; }
+  .badge-servico { background:#ede9fe; color:#5b21b6; } .badge-aluguel { background:#cffafe; color:#155e75; }
+  .card h3 { font-size:15px; margin-bottom:4px; } .card p { font-size:13px; color:var(--muted); line-height:1.4; margin:4px 0; }
+  .card-meta { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; flex-wrap:wrap; align-items: center;}
+  .price { font-size:16px; font-weight:700; color:var(--success); }
 
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:1000; padding:20px; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--card); border-radius:14px; max-width:520px; width:100%; max-height:90vh; overflow-y:auto; padding:26px; position:relative; }
+  .modal h2 { font-size:20px; margin-bottom:16px; }
+  .modal .close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--muted); }
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+  .form-group input, .form-group textarea, .form-group select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; outline:none; }
+  
+  .chat-box { border:1px solid var(--border); border-radius:10px; height:240px; overflow-y:auto; padding:12px; background:var(--bg); margin-bottom:12px; }
+  .chat-msg { margin-bottom:10px; max-width:80%; } .chat-msg.me { margin-left:auto; text-align:right; }
+  .chat-msg .bubble { display:inline-block; padding:8px 12px; border-radius:12px; font-size:14px; background:#e5e7eb; color: #111; }
+  .chat-msg.me .bubble { background:var(--primary); color:#fff; }
+  .chat-input { display:flex; gap:8px; }
+
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:var(--text); color:#fff; padding:12px 22px; border-radius:10px; font-size:14px; opacity:0; transition:.3s; z-index:2000; }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  .fab { position:fixed; bottom:20px; right:20px; width:58px; height:58px; border-radius:50%; background:var(--accent); color:#fff; border:none; font-size:28px; cursor:pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4); z-index:200; display: flex; justify-content: center; align-items: center; }
+  .fab-small { position: fixed; bottom: 90px; right: 25px; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; color: #111827; border: 1px solid var(--border); font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); z-index: 200; display: flex; justify-content: center; align-items: center; }
+  body.dark-mode .fab-small { background: var(--card); color: var(--text); }
+
+  .empty { text-align:center; padding:50px 20px; color:var(--muted); }
+  .hidden { display:none !important; }
+  .pay-box { background:#fffbeb; border:1px solid #fde68a; padding:14px; border-radius:10px; margin:14px 0; font-size:13px; }
+  .img-preview { max-width:120px; border-radius:8px; margin-top:8px; }
+  .ad-image { width: 100%; max-height: 500px; object-fit: contain; background-color: #000; border-radius: 8px; margin: 8px 0; display: block; }
   .admin-only { display: none !important; }
 
-/* Arreglar color de iconos y textos en el header */
-  .search-bar input {
-    color: var(--text) !important;
+  @media (max-width: 600px) {
+    .logo-img { height: 32px !important; }
+    #authArea > div { padding: 2px 6px !important; font-size: 11px !important; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #authArea .btn-sm { padding: 2px 6px !important; font-size: 10px !important; }
+    .search-bar input { font-size: 11px !important; }
+    nav.tabs { top: 50px !important; margin-top: -1px; }
   }
-  .search-bar input::placeholder {
-    color: var(--muted) !important;
-  }
-  .search-bar button i,
-  .theme-toggle i {
-    color: var(--text) !important;
-    stroke: var(--text) !important;
-  }
-  
-  /* Si el botón de modo oscuro se ve raro, nos aseguramos que el fondo sea el correcto */
-  .theme-toggle {
-    color: var(--text) !important;
-  }
-
-  /* Arreglar el color de los iconos en las pestañas (Feed, Empregos, etc) */
-  nav.tabs button i {
-    color: inherit !important;
-    stroke: inherit !important;
-  }
-
-/* Ajustes para que todo quepa en celular */
-@media (max-width: 600px) {
-  /* Achicar el nombre de usuario y el botón Sair */
-  #authArea > div {
-    padding: 4px 8px !important;
-    font-size: 12px !important;
-    max-width: 80px; /* Limita el ancho del nombre */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  #authArea .btn-sm {
-    padding: 4px 8px !important;
-    font-size: 11px !important;
-  }
-
-  /* Ajustar la barra de búsqueda para que no se aplaste */
-  .search-bar {
-    padding: 4px 8px !important;
-  }
-  .search-bar input {
-    font-size: 12px !important;
-  }
-  
-  /* Reducir un poco los iconos en celular */
-  .theme-toggle {
-    padding: 4px !important;
-  }
-}
-
-/* Arreglar el hueco entre el header y la barra de categorías en celular */
-@media (max-width: 600px) {
-  nav.tabs {
-    top: 57px !important; /* Ajusta este valor para que quede pegado */
-    margin-top: -1px; /* Elimina cualquier línea o espacio fantasma */
-  }
-}
-
-/* Ajustes para que el header quepa perfecto en celular */
-@media (max-width: 600px) {
-  /* Hacer el logo más pequeño en celular para darle espacio al buscador */
-  .logo-img {
-    height: 32px !important; 
-  }
-
-  /* Achicar un poco los iconos de la luna y compartir */
-  .theme-toggle {
-    padding: 5px !important;
-  }
-
-  /* Asegurar que el nombre de usuario y el botón Sair quepan bien */
-  #authArea > div {
-    padding: 4px 8px !important;
-    font-size: 11px !important;
-    max-width: 90px; 
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  #authArea .btn-sm {
-    padding: 4px 8px !important;
-    font-size: 11px !important;
-  }
-
-  /* Darle un poco de aire a la barra de búsqueda */
-  .search-bar {
-    padding: 4px 8px !important;
-  }
-  .search-bar input {
-    font-size: 12px !important;
-  }
-}
-
-/* Ajustes finos para celulares */
-@media (max-width: 600px) {
-  /* Logo más pequeño en celular */
-  .logo-img {
-    height: 30px !important; 
-  }
-
-  /* Reducir el botón de perfil y el botón Sair al máximo */
-  #authArea > div {
-    padding: 2px 6px !important;
-    font-size: 11px !important;
-    max-width: 70px; 
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  #authArea .btn-sm {
-    padding: 2px 6px !important;
-    font-size: 10px !important;
-  }
-  
-  /* Ocultar el texto de la lupa o el placeholder si no cabe */
-  .search-bar input {
-    font-size: 11px !important;
-  }
-}
-
 </style>
-
-
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1155711390500042');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-
 </head>
 <body>
 
 <header style="position:sticky; top:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:4px; padding:6px 8px; background:var(--card); border-bottom:1px solid var(--border);">
   
+  <!-- 👇 EFECTO DE LUZ RESTAURADO 👇 -->
   <div class="glow-effect" style="position:absolute; top:0; left:0; width:300px; height:100%; z-index:0; pointer-events:none;">
     <div class="glow-pink"></div>
     <div class="glow-blue"></div>
@@ -384,16 +161,12 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
   <!-- BARRA DE BÚSQUEDA -->
   <div class="search-bar" style="position:relative; z-index:1; flex:1; min-width: 40px; margin:0 2px; padding: 4px 8px; display: flex; align-items: center; overflow: hidden;">
     <input type="text" id="searchInput" placeholder="Buscar..." style="flex: 1; min-width: 0; font-size: 13px;">
-    <!-- La lupa: flex-shrink 0 para que NUNCA desaparezca -->
     <button onclick="doSearch()" aria-label="Buscar" style="flex-shrink: 0; padding: 0 4px; margin-left: 2px;"><i data-lucide="search" style="width: 16px; height: 16px;"></i></button>
   </div>
 
   <!-- CONTENEDOR DERECHO -->
   <div style="position:relative; z-index:1; display:flex; align-items:center; gap:4px; flex-shrink: 0;">
-    
     <div id="authArea" style="display:flex; gap:2px; align-items: center;"></div>
-
-    <!-- Botones de iconos -->
     <div style="display: flex; gap: 2px;">
         <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" style="background:var(--bg); border:1px solid var(--border); padding:4px; border-radius:50%; cursor:pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
@@ -402,7 +175,6 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
             <i data-lucide="share-2" style="width: 16px; height: 16px;"></i>
         </button>
     </div>
-
   </div>
 </header>
 
@@ -422,7 +194,6 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
     <p style="color: var(--muted); font-size: 15px; max-width: 500px; margin: 0 auto;">Fique por dentro das vagas, serviços e novidades da sua comunidade no Kurdu.</p>
   </div>
 
-  <!-- PANEL DE MÉTRICAS EXCLUSIVO PARA ADMIN -->
   <div id="adminMetrics" class="admin-only" style="display: flex; gap: 15px; margin-bottom: 25px;">
     <div style="flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
       <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px;">Visitas à Página</div>
@@ -437,7 +208,7 @@ src="https://www.facebook.com/tr?id=1155711390500042&ev=PageView&noscript=1"
   <div id="feedContainer"></div>
 </main>
 
-<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia" aria-label="Enviar sugerencia"><i data-lucide="lightbulb"></i></button>
+<button class="fab-small" onclick="openModal('suggestionModal')" title="Enviar sugerencia"><i data-lucide="lightbulb"></i></button>
 <button class="fab" onclick="tryPublish()" title="Publicar anuncio">+</button>
 
 <!-- MODAL: LOGIN -->
@@ -571,7 +342,7 @@ const CAT_LABELS = {
 let state = {
   user: JSON.parse(localStorage.getItem('aj_user') || 'null'),
   token: localStorage.getItem('aj_token') || null,
-  ads: [], currentCat: 'all', currentSearch: '', currentAd: null, pendingImageBase64: null
+  ads: [], currentCat: 'all', currentSearch: '', currentAd: null, currentAdOwnerEmail: null, pendingImageBase64: null
 };
 
 function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -646,6 +417,7 @@ function refreshAuth(){
   lucide.createIcons();
   checkAdminAndLoadMetrics();
 }
+
 async function loadAds(){
   try {
     const res = await fetch(API + '/api/ads');
@@ -716,6 +488,9 @@ async function openDetail(id){
   try {
     const res = await fetch(API + '/api/ads/' + id, { headers: authHeaders() });
     const ad = await res.json(); if (!res.ok) { toast(ad.error || 'Error', true); return; }
+    
+    state.currentAdOwnerEmail = ad.authorEmail; 
+    
     const c=CAT_LABELS[ad.cat]||CAT_LABELS.varios; const isAuthor = state.user.email === ad.authorEmail;
     document.getElementById('detailContent').innerHTML=`
       <span class="badge ${c.c}">${c.t}</span><h2 style="margin-top:10px">${escapeHtml(ad.title)}</h2>
@@ -758,12 +533,33 @@ async function hideMessage(messageId, adId, isAdOwner) {
 }
 
 async function sendMessage(adId){
-  const input=document.getElementById('chatInput'); const text=input.value.trim(); if(!text)return;
-  input.value='';
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  
+  const btn = input.nextElementSibling;
+  if(btn) btn.disabled = true;
+
   try {
-    await fetch(API + '/api/ads/' + adId + '/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ text }) });
-    await loadMessages(adId);
-  } catch(e) { toast('Error al enviar', true); }
+    const res = await fetch(API + '/api/ads/' + adId + '/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ text: text })
+    });
+    
+    if(res.ok) {
+      input.value = '';
+      const isOwner = state.user.email === state.currentAdOwnerEmail;
+      await loadMessages(adId, isOwner); 
+    } else {
+      const data = await res.json();
+      toast(data.error || 'Erro ao enviar', true);
+    }
+  } catch(e) {
+    toast('Erro de conexão', true);
+  } finally {
+    if(btn) btn.disabled = false;
+  }
 }
 
 async function deleteAd(id){
@@ -952,18 +748,11 @@ lucide.createIcons();
 </script>
 
 <script>
-  // ============================================================
-  // REGISTRO DEL SERVICE WORKER (PWA)
-  // ============================================================
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js')
-        .then((registration) => {
-          console.log('✅ Service Worker registrado:', registration.scope);
-        })
-        .catch((error) => {
-          console.error('❌ Error al registrar Service Worker:', error);
-        });
+        .then((registration) => console.log('✅ SW registrado'))
+        .catch((error) => console.error('❌ Error SW:', error));
     });
   }
 </script>

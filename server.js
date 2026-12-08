@@ -14,7 +14,6 @@ import { fileURLToPath } from 'url';
 
 dotenv.config();
 
-// ⚠️ PON AQUÍ TU UUID DE ADMINISTRADOR REAL (Búscalo en la tabla 'users' de Supabase) ⚠️
 const ADMIN_USER_ID = 'dadc636c-9135-49da-82e2-bd646280b752'; 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,10 +22,9 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static('public'));
 
-// Configuración de clientes
 const resend = new Resend(process.env.RESEND_API_KEY);
 const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
@@ -227,20 +225,31 @@ app.get('/api/ads/:id/messages', auth, async (req, res) => {
 });
 
 app.post('/api/ads/:id/messages', auth, async (req, res) => {
-  const { text } = req.body;
-  if (!text?.trim()) return res.status(400).json({ error: 'Vacío' });
-  await supabase.from('messages').insert([{ ad_id: req.params.id, sender_email: req.user.email, text: text.trim() }]);
-  res.json({ ok: true });
+  try {
+    const { text } = req.body;
+    if (!text?.trim()) return res.status(400).json({ error: 'Mensagem vazia' });
+    
+    const { error } = await supabase.from('messages').insert([{ 
+      ad_id: req.params.id, 
+      sender_email: req.user.email, 
+      text: text.trim(),
+      is_hidden: false
+    }]);
+    
+    if (error) throw error;
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error sending message:', err);
+    res.status(500).json({ error: 'Erro ao enviar mensagem: ' + err.message });
+  }
 });
 
-// Ocultar mensaje: SOLO el dueño del anuncio puede hacerlo
 app.put('/api/messages/:id/hide', auth, async (req, res) => {
   try {
     const messageId = req.params.id;
     const { data: message, error: msgError } = await supabase.from('messages').select('*, ads(author_email)').eq('id', messageId).single();
     if (msgError || !message) return res.status(404).json({ error: 'Mensagem não encontrada' });
     
-    // Validación estricta: solo el dueño del anuncio
     if (message.ads.author_email !== req.user.email) {
       return res.status(403).json({ error: 'Apenas o anunciante pode ocultar mensagens.' });
     }
